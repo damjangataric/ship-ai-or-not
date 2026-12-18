@@ -52,10 +52,12 @@ Just ask:
 
 It reads results pasted, as CSV or JSON, or from Jira, Confluence and eval platforms such as Langfuse or Braintrust when they're connected (read only).
 
+**Fastest start:** hand it your eval export. It works out the pass rate, case count and every-run rate per score itself, and asks only what the file can't say: the bar, who judges and how you'll launch. No results yet? It offers a starter bar for your kind of feature (answer assistant, summarizer, extraction, agent, writing assistant) for you to edit.
+
 ## What you get
 
 - `decision.json`: the saved state. A bar becomes a review later in the same file.
-- `decision.html`: the page. Share the file or print it to PDF. In your brand if you have a [brand-system](https://github.com/damjangataric/brand-system) pack.
+- `decision.html`: the page. The call and a strip with each failure mode against its bar sit at the top, so the answer reads without scrolling; trust checks, how it runs and next steps follow, and the evidence sits in an appendix. Share the file or print it to PDF. In your brand if you have a [brand-system](https://github.com/damjangataric/brand-system) pack.
 
 ## What it doesn't do
 
