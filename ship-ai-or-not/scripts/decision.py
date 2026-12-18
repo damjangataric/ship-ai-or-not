@@ -319,6 +319,9 @@ SENSITIVE = [
 ]
 
 
+DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
+
+
 def sharing_flags(d):
     """Text on the page that may not be meant for its readers. A prompt for the sharing check, not a verdict."""
     out = []
@@ -327,6 +330,8 @@ def sharing_flags(d):
         if isinstance(value, str):
             for pat, kind in SENSITIVE:
                 m = re.search(pat, value, re.I)
+                if m and kind == "a phone number" and DATE.search(m.group(0)):
+                    m = None
                 if m:
                     out.append(f"{where} has {kind} ({m.group(0)!r}): ask before sharing")
         elif isinstance(value, dict):

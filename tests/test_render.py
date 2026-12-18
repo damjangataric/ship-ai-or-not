@@ -309,6 +309,13 @@ class RenderTests(unittest.TestCase):
         self.assertTrue(any("confidence" in f for f in flags))
         self.assertTrue(any("email" in f for f in flags))
 
+    def test_dates_are_not_phone_numbers(self):
+        d = sample()
+        d["evidence"][1]["source"] = "Eval run 2026-12-15, dataset support-v3"
+        self.assertEqual(D.sharing_flags(d), [])
+        d["evidence"][1]["source"] = "Call +49 170 1234567"
+        self.assertTrue(any("phone" in f for f in D.sharing_flags(d)))
+
     def test_cli_refuses_broken_file(self):
         d = sample()
         del d["verdict"]
