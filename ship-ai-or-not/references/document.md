@@ -9,7 +9,7 @@ The reader is a busy leader who wasn't in the conversation. They should get the 
 - `reasons` (review): 3-5, most important first, each a full sentence with a number, citing evidence. The strongest point against the call must show somewhere: in a reason, a trust check or a flip fact.
 - `stakes.text`: what the feature does and what a wrong answer costs, in two sentences. `who`, `severity`, `reversible`.
 - `failure_modes`: see quality-bar.md. `definition` is one sentence a new reviewer could apply.
-- `result`: `pass_rate` (0-100), `cases`, optional `all_runs_pass_rate`, and evidence. Never round a result up.
+- `result`: `pass_rate` (0-100, the per-run rate as measured), `cases`, optional `all_runs_pass_rate` (only when repeated runs were measured), and evidence. Never round a result up, and never put a derived figure (such as a pass^k estimate) in `pass_rate`.
 - `trust`: see trust-checks.md. The summary says what you found, with the number.
 - `operations`: short phrases with units ("2.8 s to first words, limit 4 s").
 - `next.limits`, `next.fixes`: short imperative lines; fixes name the failure mode ("F3: …"). `next.first_step`: one action for next week. `next.retest`: when and how the next review happens. `next.steps` (bar): what to do before results.

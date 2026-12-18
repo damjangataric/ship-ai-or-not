@@ -59,14 +59,14 @@ Record each fact as an evidence item with source and strength (`references/evide
 ### 2a. Set the bar (bar mode, or before a review that has no bar)
 Follow `references/quality-bar.md`:
 1. Name 3 to 7 **failure modes** from real failures where they exist (support tickets, a prototype review, the user's own examples), not generic ones like "hallucination". Write each as something a reviewer can mark pass or fail.
-2. For each: how it's checked (`code`, `llm-judge`, `human`, `mixed`), the bar (`target`, a pass rate), and whether it must pass before launch. Mark modes where a customer needs the same right answer every time with `every_time`.
+2. For each: how it's checked (`code`, `llm-judge`, `human`, `mixed`), the bar (`target`, a pass rate), and whether it must pass before launch. When users need a mode to work several times in a row (an agent's 3 bookings, the same answer on every ask), set `every_time` (k) on that same mode. Don't add a separate mode for "all k in a row".
 3. Name the one person who judges what good looks like (`bar.judge`).
 4. Rollout, rollback, cost and response-time limits, the post-launch owner and what gets watched (`operations`).
 5. List what to do before results come in (`next.steps`), such as collecting real inputs or labelling cases to check an AI judge.
 Bars come from the stakes and what users accept today, never from what the current results happen to be.
 
 ### 2b. Review readiness (review mode)
-1. Read the results. Fill `result` per failure mode: `pass_rate`, `cases`, and `all_runs_pass_rate` when the mode was run several times. Cite the source.
+1. Read the results. Fill `result` per failure mode: `pass_rate` (always the per-run rate as measured), `cases`, and `all_runs_pass_rate` only if repeated runs were measured. Cite the source. For an `every_time` mode the page works out the all-k rate itself; never put a derived rate in `pass_rate`.
 2. Run the **eight trust checks** in `references/trust-checks.md`. Rate each `strong`, `medium`, `weak` or `unknown`, in plain words, with evidence.
 3. Compare each mode with its bar. The page draws each result with its likely range (a 95% Wilson interval) so a leader can see when 96% on 50 cases could really be 86%.
 4. Draft the call using `references/verdicts.md`, and 3 to 5 reasons with evidence.

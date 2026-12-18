@@ -31,7 +31,7 @@ Put who checks in `checked_by` ("support lead", "AI judge checked against the su
 The pass rate needed before launch, 0-100.
 - **Set it from the stakes and today's alternative**, not from the current results. What does a human agent, the old search, or doing nothing get right today? A bar under that needs a reason.
 - **High stakes, high bar.** Harm, legal exposure or money lost: 98-99% and usually human-checked. Annoyances: 80-90% can be fine.
-- **Every time** (`every_time`: k): if a customer needs the same right answer on repeated asks, or an agent must succeed on every step, set k (for example 3). The page then compares the rate of passing all k runs. 90% per run is about 73% for 3 in a row.
+- **Every time** (`every_time`: k): if a customer needs the same right answer on repeated asks, or an agent must succeed on every step, set k (for example 3). The page then compares the rate of passing all k runs with the bar, so the bar is for all k together. 90% per run is about 73% for 3 in a row. Put `every_time` on the mode itself; a separate "all 3 in a row" mode double counts.
 - **Enough cases to tell.** With 20 cases, 95% could really be anywhere from 76% to 99%. For a 95% bar, plan at least 100-200 cases for that mode; for 99%, several hundred.
 
 ## 5. Who judges good (`bar.judge`)
