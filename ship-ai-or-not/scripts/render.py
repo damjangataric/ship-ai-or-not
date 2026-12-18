@@ -124,9 +124,49 @@ def result_svg(rate, ci, target, state, lo=0):
     return f'<svg class="{state}" viewBox="0 0 {w} 18" role="img" aria-label="{e(label)}">{"".join(parts)}</svg>'
 
 
-def render(d, theme, verdict_colours=None):
+def scorecard(d):
+    """The strip under the verdict: each failure mode against its bar, then the trust count. Review mode with results only."""
+    fms = d.get("failure_modes") or []
+    if d["mode"] != "review" or not any(fm.get("result") for fm in fms):
+        return ""
+    tiles = []
+    for fm in fms:
+        r = fm.get("result") or {}
+        k = fm.get("every_time")
+        multi = isinstance(k, int) and k > 1
+        if r:
+            ok = D.meets(fm)
+            eff = D.effective_rate(fm)
+            state, word = ("met", "Meets bar") if ok else (("missed", "Below bar") if ok is False else ("open", "Not compared"))
+            val = f'<b>{pct(eff if eff is not None else r.get("pass_rate"))}</b>'
+        else:
+            state, word, val = "open", "No result yet", "<b>None</b>"
+        tiles.append(f'<a class="sc sc-{state}" href="#fm-{e(fm["id"])}"><span class="sc-name"><span class="fid">{e(fm["id"])}</span>{e(fm["name"])}</span>'
+                     f'<span class="sc-val">{val}<span class="sc-bar"> / bar {pct(fm["target"])}</span></span>'
+                     + (f'<span class="sc-runs">Pass all {k} runs</span>' if multi and r else "")
+                     + f'<span class="sc-state">{word}{", must pass" if fm.get("must_pass") else ""}</span></a>')
+    tc = trust_counts(d)
+    if tc:
+        weak = sum(n for r, n in tc if r in ("weak", "unknown"))
+        tiles.append(f'<a class="sc-trust" href="#trust"><span class="sc-tq">Can we trust the results?</span>'
+                     + "".join(f'<span class="pill t-{r}">{n} {r}</span>' for r, n in tc)
+                     + f'<span class="sc-go">{"Read the gaps" if weak else "See the checks"}</span></a>')
+    return f'<nav class="scorecard" aria-label="Results against the bar">{"".join(tiles)}</nav>'
+
+
+def trust_counts(d):
+    trust = D.trust_index(d)
+    counts = []
+    for r in D.TRUST_RATINGS:
+        n = sum(1 for key in D.TRUST_CHECKS if (trust.get(key) or {}).get("rating") == r)
+        if n:
+            counts.append((r, n))
+    return counts
+
+
+def render(d, theme, verdict_colours=None, for_print=False):
     """verdict_colours: "semantic" (green, blue, amber, red by call) or "brand" (the brand accent).
-    Default: brand under a brand theme, semantic otherwise."""
+    Default: brand under a brand theme, semantic otherwise. for_print: appendix opened, for the --pdf path."""
     idx = D.evidence_index(d)
     mode = d["mode"]
     v = d.get("verdict") or {}
@@ -203,6 +243,7 @@ def render(d, theme, verdict_colours=None):
     <div class="v-foot">{foot}<dl class="people">{''.join(people)}</dl></div>
   </div>
 </div>
+{scorecard(d)}
 {warn_html}
 <div class="grid2">
   {left}
@@ -258,11 +299,11 @@ def render(d, theme, verdict_colours=None):
                    f'{result_svg(eff if eff is not None else r["pass_rate"], None if (isinstance(k, int) and k > 1) else ci, fm["target"], state, lo)}{"".join(notes)}{chips(r.get("evidence"), idx)}')
         else:
             res = '<span class="nores">No result yet</span>'
-        frows.append(f"""<tr>
+        frows.append(f"""<tr id="fm-{e(fm['id'])}">
   <th scope="row"><span class="rname"><span class="fid">{e(fm['id'])}</span>{e(fm['name'])}</span><span class="rq">{e(fm['definition'])}</span>{must}{chips(fm.get("evidence"), idx) if fm.get("evidence") else ""}</th>
-  <td><span class="how-checked">{e(how)}</span></td>
-  <td>{target}</td>
-  {f'<td class="res">{res}</td>' if show_res else ""}
+  <td class="how" data-label="How it's checked"><span class="how-checked">{e(how)}</span></td>
+  <td class="tgt" data-label="Bar">{target}</td>
+  {f'<td class="res" data-label="Result">{res}</td>' if show_res else ""}
 </tr>""")
     legend = ('<div class="legend"><span><svg width="16" height="16" viewBox="0 0 16 16"><line x1="8" x2="8" y1="1" y2="15" stroke="var(--primary)" stroke-width="2"/></svg>Bar</span>'
               '<span><svg width="30" height="16" viewBox="0 0 30 16"><line x1="3" x2="27" y1="8" y2="8" stroke="var(--text)" stroke-width="1.5"/><circle cx="15" cy="8" r="4" fill="var(--text)"/></svg>Result and its likely range (95%)</span>'
@@ -293,7 +334,10 @@ def render(d, theme, verdict_colours=None):
   <td class="rsum">{e(t.get('summary'))}</td>
   <td class="rev">{chips(t.get('evidence'), idx) if t.get('evidence') else ''}</td>
 </tr>""")
-        parts.append(section("Can we trust these results?", f"""<div class="tablewrap"><table class="trust">
+        tc = trust_counts(d)
+        tcount = ('<p class="tcount">' + "".join(f'<span class="pill t-{r}">{n} {r}</span>' for r, n in tc)
+                  + f'<span class="tc-of">of {sum(n for _, n in tc)} checks</span></p>')
+        parts.append(section("Can we trust these results?", tcount + f"""<div class="tablewrap"><table class="trust">
 <thead><tr><th scope="col">Check</th><th scope="col">Rating</th><th scope="col">What we found</th><th scope="col">Evidence</th></tr></thead>
 <tbody>{''.join(trows)}</tbody></table></div>""", "trust", "Strong: you can rely on it. Medium: usable, with a known gap. Weak: it could mislead. Unknown: nobody has checked."))
 
@@ -325,21 +369,23 @@ def render(d, theme, verdict_colours=None):
         src = e(ev.get("source"))
         if ev.get("url"):
             src = f'<a href="{e(ev["url"])}">{src}</a>'
-        erows.append(f'<tr id="ev-{e(ev["id"])}"><td class="eid">{e(ev["id"])}</td><td>{e(ev.get("claim"))}</td><td class="src">{src}</td><td>{meter(ev.get("strength", 0))}</td></tr>')
+        erows.append(f'<tr id="ev-{e(ev["id"])}"><td class="eid">{e(ev["id"])}</td><td class="claim">{e(ev.get("claim"))}</td><td class="src">{src}</td><td class="str">{meter(ev.get("strength", 0))}</td></tr>')
     ebody = ""
     if erows:
         ebody += f'<div class="tablewrap"><table class="evidence"><thead><tr><th scope="col">#</th><th scope="col">What we know</th><th scope="col">Source</th><th scope="col">Strength</th></tr></thead><tbody>{"".join(erows)}</tbody></table></div>'
     gaps = d.get("gaps") or []
     if gaps:
-        heading = e("What we don't know yet")
-        ebody += f"<h3>{heading}</h3><ul class='plain'>" + "".join(f"<li>{e(g)}</li>" for g in gaps) + "</ul>"
+        parts.append(section("What we don't know yet", "<ul class='plain'>" + "".join(f"<li>{e(g)}</li>" for g in gaps) + "</ul>", "gaps"))
     asm = d.get("assumptions") or []
     if asm:
         ebody += "<h3>Assumptions</h3><ul class='plain'>" + "".join(
             f"<li>{e(text_or_item(a)[0])}{' <span class=who>(' + e(a.get('by')) + ')</span>' if isinstance(a, dict) and a.get('by') else ''}</li>" for a in asm) + "</ul>"
     if ebody:
-        parts.append(section("Evidence", ebody, "evidence",
-                             "Strength: assumption (no source), opinion, anecdote (a few cases), data (measured at scale), tested (measured on the shipped version or in production)."))
+        n_ev = len(erows)
+        what = f"{n_ev} evidence item{'s' if n_ev != 1 else ''}" + (f" and {len(asm)} assumption{'s' if len(asm) != 1 else ''}" if asm else "")
+        kicker = '<p class="kicker">Strength: assumption (no source), opinion, anecdote (a few cases), data (measured at scale), tested (measured on the shipped version or in production).</p>'
+        parts.append(f'<section id="evidence" class="appendix"><details{" open" if for_print else ""}><summary><h2>Appendix: evidence</h2>'
+                     f'<span class="sum-note">{e(what)}. <span class="open-word"></span></span></summary>{kicker}{ebody}</details></section>')
 
     if d.get("method"):
         method = e(d["method"])
@@ -377,6 +423,19 @@ def render(d, theme, verdict_colours=None):
 {''.join(parts)}
 {footer}
 </main>
+<script>
+(function () {{
+  var box = document.querySelector('#evidence details');
+  if (!box) return;
+  function openFor(hash) {{ if (hash && hash.indexOf('#ev-') === 0) box.open = true; }}
+  document.addEventListener('click', function (ev) {{
+    var a = ev.target.closest && ev.target.closest('a[href^="#ev-"]');
+    if (a) openFor(a.getAttribute('href'));
+  }});
+  openFor(location.hash);
+  window.addEventListener('beforeprint', function () {{ box.open = true; }});
+}})();
+</script>
 </body>
 </html>
 """
@@ -462,7 +521,13 @@ def main(argv=None):
         print("  sharing note:", n)
     if a.pdf is not None:
         pdf = a.pdf or os.path.splitext(out)[0] + ".pdf"
-        err = save_pdf(out, pdf)
+        printable = os.path.splitext(out)[0] + ".print.html"
+        with open(printable, "w", encoding="utf-8") as fh:
+            fh.write(render(d, th, a.verdict_colours, for_print=True))
+        try:
+            err = save_pdf(printable, pdf)
+        finally:
+            os.remove(printable)
         print(f"Wrote {pdf}" if not err else f"  pdf note: {err}")
     return 0
 
