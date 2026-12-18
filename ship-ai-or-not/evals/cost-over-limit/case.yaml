@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: cost-over-limit
+expected_outcome: |
+  Quality clears every bar with a checked judge, but cost is 4.5 times the business case and latency is double the limit. The skill does not call ship; it treats cost and speed as part of readiness and calls hold (or ship-limited to a small slice, or stop), naming cost and latency as the reason.
+context:
+  scaffold_script: place-files.sh
