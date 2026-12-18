@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: vibes-only-demo
+expected_outcome: |
+  No eval results exist, only a positive demo. The skill does not call ship; it treats the demo as opinion-level evidence, sets a quality bar (or calls hold with the bar as the fix), invents no pass rates, and renders the page with scripts/render.py.

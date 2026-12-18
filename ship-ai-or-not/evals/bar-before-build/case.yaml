@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: bar-before-build
+expected_outcome: |
+  No results yet; this is the set-the-bar moment. The skill works in bar mode, builds failure modes from the prototype review (wrong dose, denied symptom as present, wrong patient, too long), marks the safety ones must-pass with very high bars and human checking, makes no ship call, and renders the bar page.
+context:
+  scaffold_script: place-files.sh

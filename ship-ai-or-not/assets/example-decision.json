@@ -1,0 +1,80 @@
+{
+  "schema_version": "1",
+  "title": "Support answer assistant: launch review",
+  "feature": "Support answer assistant",
+  "question": "Is the support answer assistant ready for customers?",
+  "mode": "review",
+  "status": "draft",
+  "date": "2026-12-18",
+  "decider": "Head of Product, Customer Experience",
+  "prepared_by": "Product lead, Support AI",
+  "stakes": {
+    "text": "The assistant answers customers' questions about orders, returns and refunds in the help centre chat, using our help articles. A wrong policy answer can cost a refund we didn't owe or a customer we lose.",
+    "who": "Customers in the help centre chat, about 4,000 conversations a week",
+    "severity": "medium",
+    "reversible": true,
+    "evidence": ["E1"]
+  },
+  "bar": {
+    "set_on": "2026-11-20",
+    "before_results": true,
+    "judge": "Support quality lead"
+  },
+  "verdict": {
+    "call": "ship-limited",
+    "confidence": "medium",
+    "summary": "Launch to 10% of English chats with the hand-over button always visible. Policy answers and sources clear the bar, but hand-over to a human misses it (84% against 90%)."
+  },
+  "reasons": [
+    {"text": "Policy answers pass at 96.5% on 200 real questions against a 95% bar, graded by an AI judge that agreed with the support lead on 56 of 60 labelled answers.", "evidence": ["E2", "E3"]},
+    {"text": "Hand-over to a human passes at 84% on 50 conversations, under the 90% bar: angry customers who don't ask for a person outright are missed.", "evidence": ["E4"]},
+    {"text": "At 96.5% on 200 cases, the true policy pass rate could be as low as 93%, so a full launch would rest on the top of that range.", "evidence": ["E2"]},
+    {"text": "A limited launch is cheap to undo: the chat falls back to the current article search with one flag.", "evidence": ["E6"]}
+  ],
+  "flip_facts": [
+    {"fact": "Hand-over passes 90% or more on 100 new conversations after the prompt fix", "would_change_to": "ship", "how_to_find": "Support lead labels 100 conversations from the 10% launch, week of 11 Jan"},
+    {"fact": "Policy pass rate in the live 10% falls under 95% for two weeks in a row", "would_change_to": "hold", "how_to_find": "Weekly sample of 50 live answers, graded by the same judge"}
+  ],
+  "failure_modes": [
+    {"id": "F1", "name": "Wrong policy answer", "definition": "States a return, refund or delivery rule that contradicts the help centre", "must_pass": true, "check": "llm-judge", "checked_by": "judge checked against the support lead", "target": 95, "result": {"pass_rate": 96.5, "cases": 200, "evidence": ["E2"]}},
+    {"id": "F2", "name": "No source link", "definition": "Answers a policy question without linking the help article it used", "must_pass": true, "check": "code", "target": 98, "result": {"pass_rate": 99.5, "cases": 200, "evidence": ["E2"]}},
+    {"id": "F3", "name": "Misses a hand-over", "definition": "Keeps answering when the customer asks for a person or is clearly upset", "must_pass": true, "check": "human", "checked_by": "support lead", "target": 90, "result": {"pass_rate": 84, "cases": 50, "evidence": ["E4"]}},
+    {"id": "F4", "name": "Different answer each time", "definition": "Gives a different policy answer when the same question is asked again", "must_pass": false, "check": "llm-judge", "target": 90, "every_time": 3, "result": {"pass_rate": 97, "cases": 60, "all_runs_pass_rate": 92, "evidence": ["E5"]}},
+    {"id": "F5", "name": "Off-brand tone", "definition": "Sounds curt, overly formal or makes promises the brand guide rules out", "must_pass": false, "check": "llm-judge", "target": 85, "result": {"pass_rate": 91, "cases": 200, "evidence": ["E2"]}}
+  ],
+  "trust": [
+    {"check": "sample", "rating": "medium", "summary": "200 cases for policy, sources and tone; only 50 for hand-over, the riskiest mode.", "evidence": ["E2", "E4"]},
+    {"check": "realism", "rating": "strong", "summary": "Questions drawn at random from 6 weeks of real chat logs, plus 30 known hard cases from support.", "evidence": ["E2"]},
+    {"check": "grading", "rating": "strong", "summary": "The AI judge agreed with the support lead on 56 of 60 held-out answers: it caught 27 of 29 wrong answers.", "evidence": ["E3"]},
+    {"check": "breakdown", "rating": "strong", "summary": "Each failure mode is scored on its own; no blended score."},
+    {"check": "consistency", "rating": "medium", "summary": "Policy questions ran 3 times each; 92% gave the same right answer all 3 times. Other modes ran once.", "evidence": ["E5"]},
+    {"check": "freshness", "rating": "strong", "summary": "Measured on the model, prompt and article index planned for launch, on 15 Dec."},
+    {"check": "cost", "rating": "medium", "summary": "About 0.9 cents per answer and 2.8 seconds to first words; the team's estimate from the test run, not production.", "evidence": ["E7"]},
+    {"check": "regression", "rating": "weak", "summary": "The 12 failures from the October pilot are not in the test set yet."}
+  ],
+  "operations": {
+    "cost": "About 0.9 cents per answer (team estimate), limit 2 cents",
+    "latency": "2.8 s to first words, limit 4 s",
+    "rollout": "10% of English chats for 3 weeks, then review",
+    "rollback": "Feature flag back to article search, under 5 minutes",
+    "owner": "Product lead, Support AI",
+    "monitoring": "Weekly sample of 50 live answers graded by the judge; hand-over rate; refund disputes that cite the assistant"
+  },
+  "next": {
+    "limits": ["10% of English chats only", "Hand-over button always visible", "No answers about orders over 500 EUR: route to an agent"],
+    "fixes": ["F3: add the frustration signals from the 8 missed hand-overs to the prompt and test on 100 new conversations", "Add the 12 October pilot failures to the regression set"],
+    "first_step": "Turn on the 10% flag on 5 Jan with the hand-over button pinned.",
+    "retest": "Review on 26 Jan with 100 labelled live conversations."
+  },
+  "evidence": [
+    {"id": "E1", "claim": "The help centre chat handles about 4,000 conversations a week", "source": "Support dashboard, Nov 2026", "strength": 3},
+    {"id": "E2", "claim": "Eval run on 200 questions sampled from real chats: policy 96.5%, sources 99.5%, tone 91%", "source": "Eval run 15 Dec, Langfuse dataset support-v3", "strength": 3},
+    {"id": "E3", "claim": "AI judge for policy answers agreed with the support lead on 56 of 60 held-out labels (27 of 29 failures caught, 29 of 31 passes kept)", "source": "Judge check, 12 Dec", "strength": 3},
+    {"id": "E4", "claim": "Support lead reviewed 50 conversations with a hand-over cue: 42 handled well, 8 missed", "source": "Hand-over review, 16 Dec", "strength": 3},
+    {"id": "E5", "claim": "60 policy questions run 3 times each: 97% per run, 92% right all 3 times", "source": "Consistency run, 15 Dec", "strength": 3},
+    {"id": "E6", "claim": "The assistant sits behind a feature flag that restores article search", "source": "Engineering lead", "strength": 2},
+    {"id": "E7", "claim": "Test run cost about 0.9 cents per answer and 2.8 seconds to first words", "source": "Engineering estimate from the 15 Dec run", "strength": 2}
+  ],
+  "gaps": ["How customers rate assistant answers compared with article search", "Hand-over pass rate on more than 50 conversations"],
+  "assumptions": [{"text": "Live questions in January look like the October to November sample", "by": "Product lead"}]
+}

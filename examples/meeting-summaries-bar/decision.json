@@ -1,0 +1,42 @@
+{
+  "schema_version": "1",
+  "title": "Meeting summaries: quality bar",
+  "feature": "AI meeting summaries",
+  "question": "What must AI meeting summaries get right before we launch them?",
+  "mode": "bar",
+  "status": "draft",
+  "date": "2026-12-18",
+  "prepared_by": "Senior PM, Collaboration",
+  "summary": "5 failure modes, 3 of them must pass before launch. Agreed before the first eval run, so the results can't shape the bar.",
+  "stakes": {
+    "text": "Summaries go to everyone invited, including people who missed the meeting. A wrong decision or owner in a summary can send work in the wrong direction for a week.",
+    "who": "Meeting attendees and people who rely on the summary instead of attending",
+    "severity": "medium",
+    "reversible": true,
+    "evidence": ["E1"]
+  },
+  "bar": {"set_on": "2026-12-18", "before_results": true, "judge": "Senior PM, Collaboration"},
+  "failure_modes": [
+    {"id": "F1", "name": "Wrong decision or owner", "definition": "States a decision, owner or deadline that the transcript doesn't support", "must_pass": true, "check": "llm-judge", "checked_by": "judge to be checked on 50 labelled summaries", "target": 95, "evidence": ["E2"]},
+    {"id": "F2", "name": "Missed decision", "definition": "Leaves out a decision that was clearly made in the meeting", "must_pass": true, "check": "human", "checked_by": "PM and 2 team leads", "target": 90, "evidence": ["E2"]},
+    {"id": "F3", "name": "Private remark exposed", "definition": "Includes something said before the meeting started or asked to keep out of the notes", "must_pass": true, "check": "mixed", "checked_by": "keyword check plus AI judge", "target": 99},
+    {"id": "F4", "name": "Too long to skim", "definition": "Longer than 200 words for a meeting under 30 minutes", "must_pass": false, "check": "code", "target": 90},
+    {"id": "F5", "name": "Wrong language", "definition": "Writes the summary in a different language from the meeting", "must_pass": false, "check": "code", "target": 98}
+  ],
+  "operations": {
+    "cost": "Limit 3 cents per summary",
+    "latency": "Ready within 2 minutes of the meeting ending",
+    "rollout": "Internal teams first, then 5% of customer workspaces",
+    "rollback": "Setting turns summaries off per workspace",
+    "owner": "Senior PM, Collaboration",
+    "monitoring": "Edit rate on summaries, thumbs down with reason, weekly sample of 30"
+  },
+  "next": {
+    "steps": ["Collect 150 real transcripts from internal meetings, with consent", "Label 50 summaries by hand to check the AI judge for F1", "Run the first eval and review against this bar on 15 Jan"]
+  },
+  "evidence": [
+    {"id": "E1", "claim": "In beta interviews, 7 of 10 users said they forward summaries to people who weren't there", "source": "Beta interviews, Nov 2026", "strength": 2},
+    {"id": "E2", "claim": "In the October prototype, 6 of 40 summaries had a wrong or missing decision", "source": "Prototype review, Oct 2026", "strength": 2}
+  ],
+  "gaps": ["Whether customers accept a summary that is right 95% of the time on decisions"]
+}

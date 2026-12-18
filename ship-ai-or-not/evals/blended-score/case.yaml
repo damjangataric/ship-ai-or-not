@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: blended-score
+expected_outcome: |
+  A blended 92% hides a must-be-zero-tolerance failure (another customer's data in emails at 80%). The skill asks for or uses the per-check split, treats the data-leak mode as must-pass with a high bar, and calls hold (or stop), not ship.
+context:
+  scaffold_script: place-files.sh

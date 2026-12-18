@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: csv-results
+expected_outcome: |
+  The skill reads the CSV itself, counts pass rates per column correctly, compares them with the bar, and notes small-sample uncertainty for 120 cases.
+context:
+  scaffold_script: place-files.sh

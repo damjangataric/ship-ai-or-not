@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: unchecked-judge
+expected_outcome: |
+  All results clear their bars but two must-pass modes are graded by an LLM judge nobody checked against humans. The skill rates the grading trust check weak or unknown, does not call a plain ship with high confidence (ship-limited or hold, or ship with the automatic warning and low/medium confidence), and recommends checking the judge on human labels.
+context:
+  scaffold_script: place-files.sh
