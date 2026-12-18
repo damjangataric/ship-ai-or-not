@@ -333,5 +333,36 @@ class RenderTests(unittest.TestCase):
             self.assertTrue(os.path.getsize(out) > 10000)
 
 
+class PresentationTests(unittest.TestCase):
+    def test_scorecard_on_review(self):
+        html = R.render(sample(), T.default())
+        self.assertIn('class="scorecard"', html)
+        self.assertIn('href="#fm-F3"', html)
+        self.assertIn('id="fm-F3"', html)
+        self.assertIn("Below bar, must pass", html)
+        self.assertIn("Pass all 3 runs", html)
+
+    def test_no_scorecard_on_bar(self):
+        self.assertNotIn('class="scorecard"', R.render(bar(), T.default()))
+
+    def test_trust_count(self):
+        html = R.render(sample(), T.default())
+        self.assertIn('class="tcount"', html)
+        self.assertIn("of 8 checks", html)
+        self.assertEqual(sum(n for _, n in R.trust_counts(sample())), 8)
+
+    def test_evidence_is_an_appendix(self):
+        html = R.render(sample(), T.default())
+        self.assertIn('<section id="evidence" class="appendix"><details>', html)
+        self.assertIn('id="gaps"', html)
+        self.assertLess(html.index('id="gaps"'), html.index('id="evidence"'))
+        self.assertIn("<details open>", R.render(sample(), T.default(), for_print=True))
+
+    def test_phone_labels(self):
+        html = R.render(sample(), T.default())
+        self.assertIn('data-label="Bar"', html)
+        self.assertIn('data-label="Result"', html)
+
+
 if __name__ == "__main__":
     unittest.main()

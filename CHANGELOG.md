@@ -15,6 +15,9 @@ First version.
 - Reads results pasted, as CSV or JSON, or from Jira, Confluence and eval platforms (Langfuse, Braintrust and others) when connected. Read-only.
 - Brand pack styling (brand-system packs, folder or zip), style given on the spot, or the default look; Save as PDF button and `--pdf`.
 - Sharing check before the page is shared, including customer data copied from traces.
+- Summary strip under the call: each failure mode against its bar (met, below, must pass) and the trust count, linked to the detail. Trust section opens with the count. Evidence and assumptions in a folded appendix (open in print and PDF); open questions get their own section. Quality bar and evidence tables read as labelled cards on a phone.
+- Quick start: `scripts/import_results.py` turns an eval export (wide CSV, name/value rows such as Langfuse score exports, or JSON/JSONL with a `scores` object such as Braintrust exports) into pass rates, case counts and all-runs rates per score. Questions come up to three at a time, each with a best guess.
+- Starter bars (`references/starter-bars.md`) for answer assistants, summarizers, extraction and classification, agents and writing assistants.
 - Two examples: a readiness review (ship limited) and a quality bar.
 - Tests and CI (Python 3.8 and 3.13), tag-triggered draft releases.
 
