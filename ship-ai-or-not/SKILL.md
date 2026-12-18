@@ -40,14 +40,21 @@ Every call has a confidence of `low`, `medium` or `high`. A confident call on re
 
 ## The process
 
-Keep chat steps short. Ask **one question per turn**, offer numbered options where they help, and show progress (for example, "Bar 2/5"). The user can say "skip", "best guess" or "go back" at any time.
+Keep chat steps short. Never ask for what you can read or work out. Ask **up to three short questions per turn**, each with your best guess, so the user can answer "yes" or correct one line (for example, "Who decides? My guess: you. Decide by? My guess: before the 5 Jan launch."). Offer numbered options where they help and show progress (for example, "Bar 2/5"). The user can say "skip", "best guess" or "go back" at any time.
+
+### Quick start
+Most users arrive with something in hand. Start from it instead of the full interview:
+- **An eval export** (CSV, JSON or JSONL from a spreadsheet, Langfuse, Braintrust or another tool): run `python scripts/import_results.py <file>` and show its summary. It works out pass rates, case counts and all-runs rates per score. Match each score to a failure mode, then ask only for what the file can't tell you: the bar, who judges and how the launch is run. Scores between 0 and 1 need the team's pass threshold: ask, don't assume 0.5.
+- **A feature and no results**: offer the matching starter in `references/starter-bars.md` as a draft bar, then make it theirs.
+- **Docs, notes or a pasted results table**: read everything first, draft `decision.json`, and ask about the gaps in one batch.
+Render a first page as soon as there is a call or a bar, even a rough one, and improve it from there. A page with gaps marked beats ten questions.
 
 ### 0. Start
 1. Ask which AI feature and what it does, in one sentence, unless the user already said.
 2. Work out the mode: do eval results, test runs or user feedback exist yet? None → set the bar. Some → review readiness. If results exist but no bar was agreed, say so plainly: you will set the bar now, before looking at the numbers, and the page will show it was set afterwards.
 3. Ask who decides and by when. Optional: offer to skip. If skipped, leave `decider` and `decide_by` out and list them in `skipped`. Never fill a skipped field with a guess.
 4. Tell the user in one line that they can speak freely: nothing sensitive goes on the shareable page without their OK (`references/sharing.md`).
-5. Offer three ways to work: **step by step** (default), **paste everything** (docs, results, notes; you sort them), or **best guess** (you draft from what you have and label every assumption).
+5. If the user brought nothing, offer three ways to work: **step by step** (default), **paste everything** (docs, results, notes; you sort them), or **best guess** (you draft from what you have and label every assumption).
 
 ### 1. Context
 Gather, using `references/context-sources.md` for where each answer lives and which connectors to offer:
@@ -58,7 +65,7 @@ Record each fact as an evidence item with source and strength (`references/evide
 
 ### 2a. Set the bar (bar mode, or before a review that has no bar)
 Follow `references/quality-bar.md`:
-1. Name 3 to 7 **failure modes** from real failures where they exist (support tickets, a prototype review, the user's own examples), not generic ones like "hallucination". Write each as something a reviewer can mark pass or fail.
+1. Name 3 to 7 **failure modes** from real failures where they exist (support tickets, a prototype review, the user's own examples), not generic ones like "hallucination". Write each as something a reviewer can mark pass or fail. With nothing to go on, start from the matching table in `references/starter-bars.md` and record its bars as assumptions until the judge agrees them.
 2. For each: how it's checked (`code`, `llm-judge`, `human`, `mixed`), the bar (`target`, a pass rate), and whether it must pass before launch. When users need a mode to work several times in a row (an agent's 3 bookings, the same answer on every ask), set `every_time` (k) on that same mode. Don't add a separate mode for "all k in a row".
 3. Name the one person who judges what good looks like (`bar.judge`).
 4. Rollout, rollback, cost and response-time limits, the post-launch owner and what gets watched (`operations`).
@@ -66,7 +73,7 @@ Follow `references/quality-bar.md`:
 Bars come from the stakes and what users accept today, never from what the current results happen to be.
 
 ### 2b. Review readiness (review mode)
-1. Read the results. Fill `result` per failure mode: `pass_rate` (always the per-run rate as measured), `cases`, and `all_runs_pass_rate` only if repeated runs were measured. Cite the source. For an `every_time` mode the page works out the all-k rate itself; never put a derived rate in `pass_rate`.
+1. Read the results (for an export file, `scripts/import_results.py <file> --json` drafts them). Fill `result` per failure mode: `pass_rate` (always the per-run rate as measured), `cases`, and `all_runs_pass_rate` only if repeated runs were measured. Cite the source. For an `every_time` mode the page works out the all-k rate itself; never put a derived rate in `pass_rate`.
 2. Run the **eight trust checks** in `references/trust-checks.md`. Rate each `strong`, `medium`, `weak` or `unknown`, in plain words, with evidence.
 3. Compare each mode with its bar. The page draws each result with its likely range (a 95% Wilson interval) so a leader can see when 96% on 50 cases could really be 86%.
 4. Draft the call using `references/verdicts.md`, and 3 to 5 reasons with evidence.
@@ -108,6 +115,7 @@ python scripts/render.py decision.json -o decision.html --style style.json     #
 
 ## Files
 - `references/quality-bar.md`: failure modes, bars, how each is checked, who judges
+- `references/starter-bars.md`: draft failure modes and bars for answer assistants, summarizers, extraction, agents and writing assistants
 - `references/trust-checks.md`: the eight checks and how to rate them
 - `references/verdicts.md`: when each call fits, warnings, confidence
 - `references/glossary.md`: pass rate, pass^k, AI judge, true positive rate and other terms in one line each, for explaining to the user
@@ -116,6 +124,7 @@ python scripts/render.py decision.json -o decision.html --style style.json     #
 - `references/review.md`: flip facts and loop rules
 - `references/document.md`: page fields and how to write them
 - `references/sharing.md`: what not to put on a shared page without asking
+- `scripts/import_results.py`: eval export (CSV, JSON, JSONL) to pass rates per score
 - `scripts/decision.py` (check), `scripts/render.py` (page), `scripts/theme.py` (look). Standard library only, Python 3.8+.
 
 ## Method
