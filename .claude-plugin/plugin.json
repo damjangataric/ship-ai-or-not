@@ -1,0 +1,14 @@
+{
+  "name": "ship-ai-or-not",
+  "version": "0.1.0",
+  "description": "Helps product leaders decide whether an AI feature is good enough to ship: sets the quality bar before results, checks whether the eval results can be trusted, and ends in a shareable ship decision page.",
+  "author": {
+    "name": "Damjan Gataric",
+    "url": "https://github.com/damjangataric"
+  },
+  "homepage": "https://damjangataric.github.io/ship-ai-or-not/",
+  "repository": "https://github.com/damjangataric/ship-ai-or-not",
+  "license": "MIT",
+  "keywords": ["ai-evals", "evals", "llm-evaluation", "product-management", "launch-readiness", "go-no-go", "ai-product"],
+  "skills": ["./ship-ai-or-not"]
+}
