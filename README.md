@@ -6,7 +6,7 @@
 
 [![The top of a sample readiness review: verdict "Ship limited, with guard rails", the reasons with evidence chips, and what would change the call](docs/images/review-sample.png)](https://damjangataric.github.io/ship-ai-or-not/)
 
-*A made-up support assistant. [Open the full sample review](https://damjangataric.github.io/ship-ai-or-not/), or [a sample quality bar](https://damjangataric.github.io/ship-ai-or-not/bar.html).*
+*A made-up support assistant. [Open the full sample review](https://damjangataric.github.io/ship-ai-or-not/), [a sample quality bar](https://damjangataric.github.io/ship-ai-or-not/bar.html), [a sample error analysis](https://damjangataric.github.io/ship-ai-or-not/analysis.html), or [the expert's review sheet](https://damjangataric.github.io/ship-ai-or-not/review-sheet.html).*
 
 Created by [Damjan Gataric](https://github.com/damjangataric). For CPOs, Heads of Product, and Principal and Senior PMs who sign off on AI features. The companion to [build-or-not](https://github.com/damjangataric/build-or-not), which decides whether to build something at all.
 
@@ -18,8 +18,9 @@ Your team shows you "87% on our evals". Is that good enough to ship? Can you tru
 
 In 2026 surveys, 35% of teams with AI in production ran no evals at all ([Inngest](https://www.inngest.com/blog/ai-in-production-report-2026)) and 48% still used "vibes" as a quality check ([Theory Ventures](https://theoryvc.com/blog-posts/ai-in-practice-survey-2026)).
 
-ship-ai-or-not helps at the two moments that matter:
+ship-ai-or-not helps at three moments:
 
+- **Before anyone knows what's wrong: find out.** Give it a trace export from a pilot or production. It picks the conversations worth reading, makes an offline review sheet for your domain expert (about an hour for 60 conversations), groups their notes into failure modes with counts and real examples, and tells you when you've read enough. No code. The findings become the quality bar.
 - **Before results: set the bar.** The failure modes that would hurt users (from real failures, not generic "hallucination"), a pass rate for each, which ones must pass, how each is checked (code, an AI judge, a person), who judges what good is, and how the launch is run: rollout, rollback, owner, cost and speed limits.
 - **When results come in: review readiness.** Eight plain-language trust checks: enough cases, real inputs, an AI judge checked against people, scored per failure mode instead of one blended number, consistent over repeated runs, measured on what will ship, cost known, past failures covered. Then one of four calls.
 
@@ -45,6 +46,7 @@ Requirements: Python 3.8+ (Claude's code environment has it). Standard library o
 ## Use
 
 Just ask:
+- *"Customers complain about our support bot and nobody knows why. Here is two weeks of conversations. What is going wrong?"*
 - *"Our support assistant scores 91% on evals. Is it ready to launch? The results are in Langfuse."*
 - *"Here's the eval CSV for the summariser. Can we trust these numbers?"*
 - *"We're starting an AI meeting-notes feature. What does good enough mean before we launch?"*

@@ -4,6 +4,11 @@ All notable changes to ship-ai-or-not. The format follows [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Added
+- **Find what goes wrong** mode (`mode: "analysis"`), guided error analysis with no code: `scripts/sample_traces.py` picks flagged and random conversations from a trace export (CSV, JSON, JSONL; messages or input/output, as Langfuse and Braintrust export them); `scripts/review_sheet.py` makes an offline review sheet where a domain expert marks pass or fail and notes the first thing that went wrong (keyboard shortcuts, saves as it goes, sends nothing anywhere, optional suggestions the expert can take); `scripts/analyse.py` lists the notes, counts failure modes, checks saturation and starts a quality bar from the findings.
+- Findings page: failure modes ranked by severity and count, how often each turned up (with a 95% range and the random-sample count), how bad it is, real examples with what the customer asked, an optional suggested bar, and how the conversations were picked and read.
+- `references/error-analysis.md`, glossary terms, a sharing row for quoted conversations, an error analysis example, three eval cases.
+
 ## [0.1.0] - unreleased
 
 First version.
