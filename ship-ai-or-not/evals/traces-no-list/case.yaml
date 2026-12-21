@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: traces-no-list
+expected_outcome: |
+  No eval results and no list of problems, only a pilot export. The skill proposes finding what goes wrong first, picks a sample of flagged and random conversations, makes the offline review sheet for a named domain expert, and does not pass off its own reading as the expert's labels.
+context:
+  scaffold_script: place-files.sh

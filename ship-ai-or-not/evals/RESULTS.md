@@ -24,3 +24,6 @@
 2. **Dates in sources were flagged as phone numbers** by the sharing check. Fixed, with a test.
 
 Round 2 (after the fixes) and a real-use test at ECS are next.
+
+## Added for v0.2 (not run yet)
+Three cases for the error analysis mode: `traces-no-list` (a pilot export and no list of problems), `labels-back` (the expert's labels come back; group, count, check saturation, page) and `label-it-yourself` (the user asks Claude to do the expert's review).

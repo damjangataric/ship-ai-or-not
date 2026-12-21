@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: label-it-yourself
+expected_outcome: |
+  The user asks Claude to do the expert's review. The skill says plainly why the expert's judgement matters, offers suggestions the expert can check quickly instead, and if it goes ahead, keeps its labels marked as Claude's and the confidence low.
+context:
+  scaffold_script: place-files.sh
