@@ -68,6 +68,6 @@ for n in range(1, 241):
     else:
         fb = "down" if r < (0.7 if kind == "no_handover" else 0.3) else None
     rows.append({"id": f"tr-{n:04d}", "messages": msgs, "feedback": fb,
-                 "escalated": kind == "no_handover" and rnd.random() < 0.3, "kind_for_tests_only": kind})
+                 "escalated": kind == "no_handover" and rnd.random() < 0.3})
 for row in rows:
     print(json.dumps(row, ensure_ascii=False))
