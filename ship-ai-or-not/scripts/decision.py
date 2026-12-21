@@ -2,9 +2,10 @@
 """Load and check a decision.json file. Standard library only.
 
 The JSON file is the saved state of an ship-ai-or-not run: Claude writes it, render.py turns it into the page.
-It has two modes:
-  "bar"     the quality bar, agreed before results exist (failure modes, thresholds, who judges, rollout)
-  "review"  the readiness review: results against the bar, a trust check on the results, and a ship call
+It has three modes:
+  "analysis" error analysis: what goes wrong, found by reading real conversations (failure modes with counts and examples)
+  "bar"      the quality bar, agreed before results exist (failure modes, thresholds, who judges, rollout)
+  "review"   the readiness review: results against the bar, a trust check on the results, and a ship call
 check() returns a list of problems; an empty list means the file is fine to render.
 
 Usage:
@@ -15,7 +16,7 @@ import math
 import re
 import sys
 
-MODES = ("bar", "review")
+MODES = ("analysis", "bar", "review")
 CALLS = ("ship", "ship-limited", "hold", "stop")
 CONFIDENCE = ("low", "medium", "high")
 STATUSES = ("draft", "final")
@@ -116,7 +117,7 @@ def check(d):
         _need(d, key, "decision", p)
     mode = d.get("mode")
     if mode is None:
-        p.append("decision.mode is missing (bar or review)")
+        p.append("decision.mode is missing (analysis, bar or review)")
     _enum(mode, MODES, "decision.mode", p)
     _enum(d.get("status", "draft"), STATUSES, "decision.status", p)
 
@@ -147,6 +148,10 @@ def check(d):
             if ref not in ids:
                 p.append(f"{where} cites {ref!r}, which is not in the evidence list")
 
+    # ----- error analysis -----
+    if mode == "analysis":
+        check_analysis(d, p, cited)
+
     # ----- failure modes (the bar) -----
     fms = d.get("failure_modes") or []
     if not 1 <= len(fms) <= 10:
@@ -161,10 +166,13 @@ def check(d):
         _need(fm, "name", where, p)
         _need(fm, "definition", where, p)
         _enum(fm.get("check"), CHECKS, f"{where}.check", p)
-        if fm.get("check") is None:
-            p.append(f"{where}.check is missing (code, llm-judge, human or mixed)")
-        if not _num(fm.get("target")) or not 0 <= fm["target"] <= 100:
-            p.append(f"{where}.target should be the pass rate needed, 0-100")
+        if mode != "analysis":
+            if fm.get("check") is None:
+                p.append(f"{where}.check is missing (code, llm-judge, human or mixed)")
+            if not _num(fm.get("target")) or not 0 <= fm["target"] <= 100:
+                p.append(f"{where}.target should be the pass rate needed, 0-100")
+        elif fm.get("target") is not None and (not _num(fm.get("target")) or not 0 <= fm["target"] <= 100):
+            p.append(f"{where}.target (a suggested bar) should be 0-100, or left out")
         k = fm.get("every_time")
         if k is not None and (not isinstance(k, int) or k < 1):
             p.append(f"{where}.every_time should be a whole number of runs (2 or more), or left out")
@@ -224,7 +232,11 @@ def check(d):
             if isinstance(r, dict):
                 cited(r, f"reasons[{i}]")
     elif v:
-        p.append("a bar has no verdict yet; set mode to review when results exist")
+        p.append(f"{'an error analysis' if mode == 'analysis' else 'a bar'} has no verdict; set mode to review when results exist")
+    if mode == "analysis":
+        for i, r in enumerate(d.get("reasons") or []):
+            if isinstance(r, dict):
+                cited(r, f"reasons[{i}]")
 
     # ----- call-specific -----
     call = (v or {}).get("call")
@@ -256,6 +268,63 @@ def check(d):
         if d.get(key) not in (None, "", []):
             p.append(f"{key} was skipped by the user but has a value ({d.get(key)!r}); leave it out instead of guessing")
     return p
+
+
+def check_analysis(d, p, cited):
+    """Error analysis: how the conversations were picked and read, and each failure mode with a count and examples."""
+    a = d.get("analysis")
+    if not isinstance(a, dict):
+        p.append("analysis is missing: say what was read (source, reviewed, failed, reviewer)")
+        return
+    _need(a, "source", "analysis", p)
+    _need(a, "reviewer", "analysis", p)
+    reviewed, failed = a.get("reviewed"), a.get("failed")
+    if not isinstance(reviewed, int) or reviewed < 1:
+        p.append("analysis.reviewed should be the number of conversations read and marked")
+        reviewed = None
+    if not isinstance(failed, int) or failed < 0:
+        p.append("analysis.failed should be the number marked fail")
+        failed = None
+    if reviewed is not None and failed is not None and failed > reviewed:
+        p.append("analysis.failed can't be more than analysis.reviewed")
+    sat = a.get("last_new_at")
+    rr = a.get("random_reviewed")
+    if rr is not None and (not isinstance(rr, int) or rr < 0 or (reviewed and rr > reviewed)):
+        p.append("analysis.random_reviewed should be how many of the reviewed conversations were picked at random")
+    if sat is not None and (not isinstance(sat, int) or sat < 1 or (reviewed and sat > reviewed)):
+        p.append("analysis.last_new_at should be the position (1 to reviewed) of the conversation that showed the last new failure mode")
+    cited(a, "analysis")
+    total = 0
+    for i, fm in enumerate(d.get("failure_modes") or []):
+        where = f"failure_modes[{i}]"
+        n = fm.get("count")
+        if not isinstance(n, int) or n < 0:
+            p.append(f"{where}.count should be how many conversations failed this way")
+        else:
+            total += n
+        rc = fm.get("random_count")
+        if rc is not None and (not isinstance(rc, int) or rc < 0 or (isinstance(n, int) and rc > n)):
+            p.append(f"{where}.random_count should be how many of its conversations were picked at random")
+        _enum(fm.get("severity"), SEVERITY, f"{where}.severity", p)
+        if fm.get("severity") is None:
+            p.append(f"{where}.severity is missing (low, medium or high: how much it hurts the user when it happens)")
+        ex = fm.get("examples") or []
+        if isinstance(n, int) and n > 0 and not ex:
+            p.append(f"{where}.examples: give 1 to 3 real examples (trace id and a short quote) so readers see what it looks like")
+        for j, e in enumerate(ex):
+            if not isinstance(e, dict) or not e.get("trace") or not e.get("quote"):
+                p.append(f"{where}.examples[{j}] needs trace (its id) and quote")
+        if fm.get("result") is not None:
+            p.append(f"{where}.result: an error analysis has counts, not eval results; use mode review for results")
+    if failed is not None and total > failed:
+        p.append(f"failure_modes: the counts add up to {total}, more than the {failed} conversations marked fail; "
+                 "count each failed conversation once, under its first failure")
+
+
+def rank(fms):
+    """Failure modes in page order: how much they hurt (severity) times how often (count)."""
+    w = {"high": 6, "medium": 3, "low": 1}
+    return sorted(fms, key=lambda fm: (-(w.get(fm.get("severity"), 1) * (fm.get("count") or 0)), -(fm.get("count") or 0)))
 
 
 def trust_index(d):
