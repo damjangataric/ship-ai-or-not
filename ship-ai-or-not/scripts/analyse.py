@@ -151,7 +151,7 @@ def to_bar(d):
         bar["failure_modes"].append({
             "id": fm.get("id"), "name": fm.get("name"), "definition": fm.get("definition"),
             "check": fm.get("check"), "target": fm.get("target"),
-            "must_pass": fm.get("severity") == "high" or None,
+            "must_pass": fm.get("severity") == "high",
             "evidence": fm.get("evidence", []),
         })
     return bar
