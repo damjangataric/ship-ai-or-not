@@ -20,3 +20,7 @@ Use these to explain, in the user's words, when a term comes up. Don't lecture.
 - **Regression eval**: tests what already works, to catch it breaking; should be near 100%.
 - **Trace**: the record of one run: input, steps, tool calls, output.
 - **Drift**: quality changing over time because inputs, the model or the data changed.
+- **Error analysis**: reading real conversations to find out what goes wrong before deciding what to measure.
+- **Open coding**: writing one plain note per failed conversation on the first thing that went wrong, without categories.
+- **Failure mode (from notes)**: a group of notes that describe the same problem for the user, named in the team's words.
+- **Saturation**: the point where reading more conversations stops showing new failure modes. Usually after 40 to 80.

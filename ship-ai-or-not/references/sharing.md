@@ -16,6 +16,7 @@ The user talks to you candidly; the page goes to people who weren't in the conve
 | Unannounced plans | reorganisations, acquisitions, launches others don't know about | Ask |
 | Attribution to the user | "Maria thinks…", "the PM recalls…" | Use a role ("product leadership's view") unless the user wants their name on it |
 | Customer data in examples | Real customer messages, names or account details copied from traces or test cases | Paraphrase or anonymise; never paste raw traces onto the page |
+| Error analysis examples | The quoted answer and the customer's message on a findings page, and the trace ids | Quote only what shows the problem; strip names, order numbers, emails and addresses; keep the review sheet and labels file off shared drives, since they hold whole conversations |
 | Contact details | emails, phone numbers, personal links | Remove |
 
 The evidence table counts too: claims, sources and URLs (a link to a private channel or someone's notes can say more than the text).
