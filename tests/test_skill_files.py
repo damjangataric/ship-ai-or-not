@@ -36,7 +36,8 @@ class SkillFileTests(unittest.TestCase):
             self.skipTest("jsonschema not installed")
         schema = json.load(open(os.path.join(SKILL, "schemas", "decision.schema.json"), encoding="utf-8"))
         for path in (os.path.join(SKILL, "assets", "example-decision.json"),
-                     os.path.join(REPO, "examples", "meeting-summaries-bar", "decision.json")):
+                     os.path.join(REPO, "examples", "meeting-summaries-bar", "decision.json"),
+                     os.path.join(REPO, "examples", "support-assistant-analysis", "decision.json")):
             jsonschema.validate(json.load(open(path, encoding="utf-8")), schema)
 
     def test_skill_md_under_500_lines(self):
