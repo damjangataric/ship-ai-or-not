@@ -35,6 +35,7 @@ The method follows Hamel Husain and Shreya Shankar's error analysis: read real t
 `python scripts/analyse.py summary labels.json` lists every fail note in review order.
 
 - Read all the notes, then propose 3 to 7 failure modes. Each one: a short name, a definition a reviewer could mark pass or fail, and the conversations in it. Write them in `groups.json` (format in the script's help).
+- Read the conversation behind each note as you group, not only the note. Where a note doesn't match what the conversation shows (a note from the wrong row is easy to make in a long review), group by the conversation and list the mismatches for the reviewer to check.
 - Put each failed conversation in **one** group: the first thing that went wrong. Later problems in the same conversation are often caused by the first.
 - Group by what went wrong for the user, not by guessed cause ("Wrong return rule", not "Retrieval failure").
 - Leftovers that fit nothing: make an "Other" group only if it has fewer than 10% of fails, and list what's in it.
