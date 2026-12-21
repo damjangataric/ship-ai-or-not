@@ -2,301 +2,100 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/damjangataric/ship-ai-or-not/schemas/decision.schema.json",
   "title": "ship-ai-or-not decision",
-  "description": "Saved state of an ship-ai-or-not run: a quality bar (mode bar) or a readiness review (mode review). scripts/decision.py checks the same rules plus cross-references (evidence ids, all eight trust checks in a review, call-specific fields).",
+  "description": "Saved state of an ship-ai-or-not run: an error analysis (mode analysis), a quality bar (mode bar) or a readiness review (mode review). scripts/decision.py checks the same rules plus cross-references (evidence ids, all eight trust checks in a review, call-specific fields).",
   "type": "object",
-  "required": [
-    "title",
-    "feature",
-    "question",
-    "mode",
-    "date",
-    "stakes",
-    "failure_modes"
-  ],
+  "required": ["title", "feature", "question", "mode", "date", "stakes", "failure_modes"],
   "properties": {
-    "schema_version": {
-      "const": "1"
-    },
-    "title": {
-      "type": "string"
-    },
-    "feature": {
-      "type": "string",
-      "description": "The AI feature's name"
-    },
-    "question": {
-      "type": "string"
-    },
-    "mode": {
-      "enum": [
-        "analysis",
-        "bar",
-        "review"
-      ]
-    },
-    "status": {
-      "enum": [
-        "draft",
-        "final"
-      ],
-      "default": "draft"
-    },
-    "date": {
-      "type": "string",
-      "format": "date"
-    },
-    "decide_by": {
-      "type": "string",
-      "format": "date"
-    },
-    "decider": {
-      "type": "string"
-    },
-    "prepared_by": {
-      "type": "string"
-    },
-    "lang": {
-      "type": "string",
-      "default": "en"
-    },
-    "summary": {
-      "type": "string",
-      "description": "Bar mode: one sentence on the bar. The page writes a default."
-    },
-    "skipped": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      },
-      "description": "Fields the user chose to skip. They must stay empty."
-    },
+    "schema_version": {"const": "1"},
+    "title": {"type": "string"},
+    "feature": {"type": "string", "description": "The AI feature's name"},
+    "question": {"type": "string"},
+    "mode": {"enum": ["analysis", "bar", "review"]},
+    "status": {"enum": ["draft", "final"], "default": "draft"},
+    "date": {"type": "string", "format": "date"},
+    "decide_by": {"type": "string", "format": "date"},
+    "decider": {"type": "string"},
+    "prepared_by": {"type": "string"},
+    "lang": {"type": "string", "default": "en"},
+    "summary": {"type": "string", "description": "Bar and analysis modes: one sentence on the bar or the findings. The page writes a default."},
+    "skipped": {"type": "array", "items": {"type": "string"}, "description": "Fields the user chose to skip. They must stay empty."},
     "stakes": {
-      "type": "object",
-      "required": [
-        "text"
-      ],
+      "type": "object", "required": ["text"],
       "properties": {
-        "text": {
-          "type": "string"
-        },
-        "who": {
-          "type": "string"
-        },
-        "severity": {
-          "enum": [
-            "low",
-            "medium",
-            "high"
-          ]
-        },
-        "reversible": {
-          "type": [
-            "boolean",
-            "string"
-          ]
-        },
-        "evidence": {
-          "$ref": "#/$defs/ids"
-        }
+        "text": {"type": "string"}, "who": {"type": "string"},
+        "severity": {"enum": ["low", "medium", "high"]},
+        "reversible": {"type": ["boolean", "string"]},
+        "evidence": {"$ref": "#/$defs/ids"}
       }
     },
     "bar": {
       "type": "object",
       "properties": {
-        "set_on": {
-          "type": "string",
-          "format": "date"
-        },
-        "before_results": {
-          "type": "boolean",
-          "description": "Was the bar agreed before anyone saw results?"
-        },
-        "judge": {
-          "type": "string",
-          "description": "The one person who judges what good looks like"
-        }
+        "set_on": {"type": "string", "format": "date"},
+        "before_results": {"type": "boolean", "description": "Was the bar agreed before anyone saw results?"},
+        "judge": {"type": "string", "description": "The one person who judges what good looks like"}
       }
     },
     "verdict": {
-      "type": "object",
-      "required": [
-        "call",
-        "confidence",
-        "summary"
-      ],
+      "type": "object", "required": ["call", "confidence", "summary"],
       "properties": {
-        "call": {
-          "enum": [
-            "ship",
-            "ship-limited",
-            "hold",
-            "stop"
-          ]
-        },
-        "confidence": {
-          "enum": [
-            "low",
-            "medium",
-            "high"
-          ]
-        },
-        "summary": {
-          "type": "string"
-        }
+        "call": {"enum": ["ship", "ship-limited", "hold", "stop"]},
+        "confidence": {"enum": ["low", "medium", "high"]},
+        "summary": {"type": "string"}
       }
     },
-    "reasons": {
-      "type": "array",
-      "minItems": 1,
-      "maxItems": 5,
-      "items": {
-        "$ref": "#/$defs/cited"
-      }
-    },
+    "reasons": {"type": "array", "minItems": 1, "maxItems": 5, "items": {"$ref": "#/$defs/cited"}},
     "flip_facts": {
-      "type": "array",
-      "maxItems": 3,
+      "type": "array", "maxItems": 3,
       "items": {
-        "type": "object",
-        "required": [
-          "fact"
-        ],
+        "type": "object", "required": ["fact"],
         "properties": {
-          "fact": {
-            "type": "string"
-          },
-          "would_change_to": {
-            "enum": [
-              "ship",
-              "ship-limited",
-              "hold",
-              "stop"
-            ]
-          },
-          "how_to_find": {
-            "type": "string"
-          }
+          "fact": {"type": "string"},
+          "would_change_to": {"enum": ["ship", "ship-limited", "hold", "stop"]},
+          "how_to_find": {"type": "string"}
         }
       }
     },
-    "warnings": {
-      "type": "array",
-      "items": {
-        "type": "string"
+    "warnings": {"type": "array", "items": {"type": "string"}},
+    "analysis": {
+      "type": "object", "required": ["source", "reviewer", "reviewed", "failed"],
+      "description": "Error analysis (mode analysis): what was read, by whom, and what was found",
+      "properties": {
+        "source": {"type": "string"}, "sampled": {"type": "string"}, "reviewer": {"type": "string"},
+        "reviewed": {"type": "integer", "minimum": 1}, "failed": {"type": "integer", "minimum": 0},
+        "skipped": {"type": "integer", "minimum": 0}, "random_reviewed": {"type": "integer", "minimum": 0},
+        "from_suggestion": {"type": "integer", "minimum": 0},
+        "last_new_at": {"type": "integer", "minimum": 1, "description": "Position of the conversation that showed the last new failure mode"},
+        "evidence": {"$ref": "#/$defs/ids"}
       }
     },
     "failure_modes": {
-      "type": "array",
-      "minItems": 1,
-      "maxItems": 10,
+      "type": "array", "minItems": 1, "maxItems": 10,
       "items": {
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "definition"
-        ],
+        "type": "object", "required": ["id", "name", "definition"],
         "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "definition": {
-            "type": "string"
-          },
-          "must_pass": {
-            "type": "boolean"
-          },
-          "check": {
-            "enum": [
-              "code",
-              "llm-judge",
-              "human",
-              "mixed"
-            ]
-          },
-          "checked_by": {
-            "type": "string"
-          },
-          "target": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 100,
-            "description": "Pass rate needed before launch (a suggested bar in an error analysis)"
-          },
-          "every_time": {
-            "type": "integer",
-            "minimum": 1,
-            "description": "Runs in a row that must all pass (pass^k)"
-          },
-          "evidence": {
-            "$ref": "#/$defs/ids"
-          },
-          "result": {
-            "type": "object",
-            "required": [
-              "pass_rate",
-              "cases"
-            ],
-            "properties": {
-              "pass_rate": {
-                "type": "number",
-                "minimum": 0,
-                "maximum": 100
-              },
-              "cases": {
-                "type": "integer",
-                "minimum": 1
-              },
-              "all_runs_pass_rate": {
-                "type": "number",
-                "minimum": 0,
-                "maximum": 100
-              },
-              "evidence": {
-                "$ref": "#/$defs/ids"
-              }
-            }
-          },
-          "count": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "Error analysis: conversations that failed this way (each counted once, under its first failure)"
-          },
-          "random_count": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "Error analysis: how many of those were picked at random"
-          },
-          "severity": {
-            "enum": [
-              "low",
-              "medium",
-              "high"
-            ],
-            "description": "Error analysis: how much it hurts the user when it happens"
-          },
+          "id": {"type": "string"}, "name": {"type": "string"}, "definition": {"type": "string"},
+          "must_pass": {"type": "boolean"},
+          "check": {"enum": ["code", "llm-judge", "human", "mixed"]},
+          "checked_by": {"type": "string"},
+          "target": {"type": "number", "minimum": 0, "maximum": 100, "description": "Pass rate needed before launch (a suggested bar in an error analysis)"},
+          "every_time": {"type": "integer", "minimum": 1, "description": "Runs in a row that must all pass (pass^k)"},
+          "evidence": {"$ref": "#/$defs/ids"},
+          "count": {"type": "integer", "minimum": 0, "description": "Error analysis: conversations that failed this way, each counted once under its first failure"},
+          "random_count": {"type": "integer", "minimum": 0, "description": "Error analysis: how many of those were picked at random"},
+          "severity": {"enum": ["low", "medium", "high"], "description": "Error analysis: how much it hurts the user when it happens"},
           "examples": {
             "type": "array",
-            "items": {
-              "type": "object",
-              "required": [
-                "trace",
-                "quote"
-              ],
-              "properties": {
-                "trace": {
-                  "type": "string"
-                },
-                "quote": {
-                  "type": "string"
-                },
-                "asked": {
-                  "type": "string"
-                }
-              }
+            "items": {"type": "object", "required": ["trace", "quote"],
+                      "properties": {"trace": {"type": "string"}, "quote": {"type": "string"}, "asked": {"type": "string"}}}
+          },
+          "result": {
+            "type": "object", "required": ["pass_rate", "cases"],
+            "properties": {
+              "pass_rate": {"type": "number", "minimum": 0, "maximum": 100},
+              "cases": {"type": "integer", "minimum": 1},
+              "all_runs_pass_rate": {"type": "number", "minimum": 0, "maximum": 100},
+              "evidence": {"$ref": "#/$defs/ids"}
             }
           }
         }
@@ -305,240 +104,53 @@
     "trust": {
       "type": "array",
       "items": {
-        "type": "object",
-        "required": [
-          "check",
-          "rating",
-          "summary"
-        ],
+        "type": "object", "required": ["check", "rating", "summary"],
         "properties": {
-          "check": {
-            "enum": [
-              "sample",
-              "realism",
-              "grading",
-              "breakdown",
-              "consistency",
-              "freshness",
-              "cost",
-              "regression"
-            ]
-          },
-          "rating": {
-            "enum": [
-              "strong",
-              "medium",
-              "weak",
-              "unknown"
-            ]
-          },
-          "summary": {
-            "type": "string"
-          },
-          "evidence": {
-            "$ref": "#/$defs/ids"
-          }
+          "check": {"enum": ["sample", "realism", "grading", "breakdown", "consistency", "freshness", "cost", "regression"]},
+          "rating": {"enum": ["strong", "medium", "weak", "unknown"]},
+          "summary": {"type": "string"},
+          "evidence": {"$ref": "#/$defs/ids"}
         }
       }
     },
     "operations": {
       "type": "object",
       "properties": {
-        "cost": {
-          "type": "string"
-        },
-        "latency": {
-          "type": "string"
-        },
-        "rollout": {
-          "type": "string"
-        },
-        "rollback": {
-          "type": "string"
-        },
-        "owner": {
-          "type": "string"
-        },
-        "monitoring": {
-          "type": "string"
-        }
+        "cost": {"type": "string"}, "latency": {"type": "string"}, "rollout": {"type": "string"},
+        "rollback": {"type": "string"}, "owner": {"type": "string"}, "monitoring": {"type": "string"}
       }
     },
     "next": {
       "type": "object",
       "properties": {
-        "steps": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "Bar mode: what to do before results come in"
-        },
-        "limits": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "fixes": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "first_step": {
-          "type": "string"
-        },
-        "retest": {
-          "type": "string"
-        },
-        "instead": {
-          "type": "string"
-        }
+        "steps": {"type": "array", "items": {"type": "string"}, "description": "Bar mode: what to do before results come in"},
+        "limits": {"type": "array", "items": {"type": "string"}},
+        "fixes": {"type": "array", "items": {"type": "string"}},
+        "first_step": {"type": "string"},
+        "retest": {"type": "string"},
+        "instead": {"type": "string"}
       }
     },
     "evidence": {
       "type": "array",
       "items": {
-        "type": "object",
-        "required": [
-          "id",
-          "claim",
-          "source",
-          "strength"
-        ],
+        "type": "object", "required": ["id", "claim", "source", "strength"],
         "properties": {
-          "id": {
-            "type": "string"
-          },
-          "claim": {
-            "type": "string"
-          },
-          "source": {
-            "type": "string"
-          },
-          "url": {
-            "type": "string"
-          },
-          "strength": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 4,
-            "description": "0 assumption, 1 opinion, 2 anecdote, 3 data, 4 tested"
-          }
+          "id": {"type": "string"}, "claim": {"type": "string"}, "source": {"type": "string"},
+          "url": {"type": "string"},
+          "strength": {"type": "integer", "minimum": 0, "maximum": 4, "description": "0 assumption, 1 opinion, 2 anecdote, 3 data, 4 tested"}
         }
       }
     },
-    "gaps": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      }
-    },
+    "gaps": {"type": "array", "items": {"type": "string"}},
     "assumptions": {
       "type": "array",
-      "items": {
-        "oneOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "object",
-            "required": [
-              "text"
-            ],
-            "properties": {
-              "text": {
-                "type": "string"
-              },
-              "by": {
-                "type": "string"
-              }
-            }
-          }
-        ]
-      }
+      "items": {"oneOf": [{"type": "string"}, {"type": "object", "required": ["text"], "properties": {"text": {"type": "string"}, "by": {"type": "string"}}}]}
     },
-    "method": {
-      "type": "string"
-    },
-    "analysis": {
-      "type": "object",
-      "description": "Error analysis (mode analysis): what was read and what was found",
-      "required": [
-        "source",
-        "reviewer",
-        "reviewed",
-        "failed"
-      ],
-      "properties": {
-        "source": {
-          "type": "string"
-        },
-        "sampled": {
-          "type": "string"
-        },
-        "reviewer": {
-          "type": "string"
-        },
-        "reviewed": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "failed": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "skipped": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "random_reviewed": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "from_suggestion": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "last_new_at": {
-          "type": "integer",
-          "minimum": 1,
-          "description": "Position of the conversation that showed the last new failure mode"
-        },
-        "evidence": {
-          "$ref": "#/$defs/ids"
-        }
-      }
-    }
+    "method": {"type": "string"}
   },
   "$defs": {
-    "ids": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      }
-    },
-    "cited": {
-      "oneOf": [
-        {
-          "type": "string"
-        },
-        {
-          "type": "object",
-          "required": [
-            "text"
-          ],
-          "properties": {
-            "text": {
-              "type": "string"
-            },
-            "evidence": {
-              "$ref": "#/$defs/ids"
-            }
-          }
-        }
-      ]
-    }
+    "ids": {"type": "array", "items": {"type": "string"}},
+    "cited": {"oneOf": [{"type": "string"}, {"type": "object", "required": ["text"], "properties": {"text": {"type": "string"}, "evidence": {"$ref": "#/$defs/ids"}}}]}
   }
 }
