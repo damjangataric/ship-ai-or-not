@@ -287,6 +287,28 @@ details[open] .open-word::before { content: "Hide"; }
   .evidence td.src, .evidence td.str { grid-column: 2; }
 }
 
+/* error analysis: failure modes found, with how often, how bad and a real example */
+.v-analysis { --vc: var(--primary); --vbg: var(--surface); }
+.found th[scope=row] { width: 26%; }
+.found .often { width: 190px; }
+.found .res svg { max-width: 180px; height: 18px; display: block; margin: var(--space-2xs) 0; }
+.found .fill { fill: color-mix(in srgb, var(--primary) 45%, transparent); }
+.found .sev { width: 72px; }
+.ex .asked { color: var(--muted); margin-bottom: 2px; }
+.found .ci { stroke: var(--text); stroke-width: 1.5; }
+.ex { margin: 0 0 var(--space-xs); padding: 0 0 0 var(--space-sm); border-left: 2px solid var(--border); font-size: 14px; }
+.ex p { margin: 0; color: var(--text); }
+.ex cite { font-style: normal; font-size: var(--text-xs); color: var(--muted); }
+.sat { font-size: var(--text-base); margin-top: var(--space-md); }
+@media (max-width: 720px) {
+  .found tr { grid-template-columns: minmax(0, 1fr) auto; }
+  .found td.often, .found td.exs { grid-column: 1 / -1; }
+  .found td.sev { grid-column: 2; grid-row: 1; }
+  .found td.tgt { grid-column: 1 / -1; }
+  .found td[data-label]::before { content: attr(data-label); display: block; font-size: var(--text-xs); color: var(--muted); }
+  .found td.sev::before { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 @media print {

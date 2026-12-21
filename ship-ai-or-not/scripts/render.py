@@ -32,6 +32,8 @@ VERDICTS = {
     "stop": ("Stop", "Don't ship"),
 }
 BAR_BADGE = ("Quality bar", "Agreed before results")
+ANALYSIS_BADGE = ("What goes wrong", "Error analysis")
+SEVERITY_NAME = {"high": "High", "medium": "Medium", "low": "Low"}
 CHECK_NAME = {"code": "Code check", "llm-judge": "AI judge", "human": "Human review", "mixed": "Mixed"}
 TRUST_Q = {
     "sample": "Were enough cases tested for each failure mode?",
@@ -164,6 +166,87 @@ def trust_counts(d):
     return counts
 
 
+def share_svg(count, n, lo_hi):
+    """A bar for how often a failure mode turned up, with its 95% range."""
+    if not n:
+        return ""
+    x = lambda v: 2 + (min(max(v, 0), 100) / 100.0) * 196
+    rate = 100.0 * count / n
+    ci = ""
+    if lo_hi:
+        ci = f'<line class="ci" x1="{x(lo_hi[0]):.1f}" x2="{x(lo_hi[1]):.1f}" y1="9" y2="9"/>'
+    return (f'<svg viewBox="0 0 200 18" role="img" aria-label="{rate:.0f}% of conversations read">'
+            f'<rect class="track" x="2" y="5" width="196" height="8" rx="2"/>'
+            f'<rect class="fill" x="2" y="5" width="{max(x(rate) - 2, 1.5):.1f}" height="8" rx="2"/>{ci}</svg>')
+
+
+def analysis_parts(d, idx):
+    an = d.get("analysis") or {}
+    fms = D.rank(d.get("failure_modes") or [])
+    n = an.get("reviewed")
+    rn = an.get("random_reviewed")
+    has_target = any(fm.get("target") is not None for fm in fms)
+    rows = []
+    for fm in fms:
+        c = fm.get("count") or 0
+        ci = D.wilson(100.0 * c / n, n) if n else None
+        often = (f'<div class="res-line"><span class="res-num">{c}</span><span class="res-n">of {n} read</span></div>'
+                 f'<div class="res">{share_svg(c, n, ci)}</div>')
+        if rn and fm.get("random_count") is not None:
+            often += f'<span class="res-note">{fm["random_count"]} of {rn} picked at random</span>'
+        ex = []
+        for x in (fm.get("examples") or [])[:2]:
+            asked = f'<p class="asked">Customer: {e(x["asked"])}</p>' if x.get("asked") else ""
+            ex.append(f'<blockquote class="ex">{asked}<p>{e(x.get("quote"))}</p><cite>{e(x.get("trace"))}</cite></blockquote>')
+        sev = fm.get("severity")
+        tgt = ""
+        if has_target:
+            how = CHECK_NAME.get(fm.get("check"), "")
+            tgt = (f'<td class="tgt" data-label="Suggested bar"><span class="target">{pct(fm["target"])}</span>'
+                   f'{f"<span class=how-checked>{e(how)}</span>" if how else ""}</td>' if fm.get("target") is not None
+                   else '<td class="tgt" data-label="Suggested bar"><span class="nores">To agree</span></td>')
+        rows.append(f"""<tr id="fm-{e(fm['id'])}">
+  <th scope="row"><span class="rname"><span class="fid">{e(fm['id'])}</span>{e(fm['name'])}</span><span class="rq">{e(fm['definition'])}</span>{chips(fm.get("evidence"), idx) if fm.get("evidence") else ""}</th>
+  <td class="often" data-label="How often">{often}</td>
+  <td class="sev" data-label="How bad"><span class="pill r-{e(sev or 'low')}">{e(SEVERITY_NAME.get(sev, sev or ''))}</span></td>
+  <td class="exs" data-label="Example">{''.join(ex)}</td>
+  {tgt}
+</tr>""")
+    kicker = ("One row per way the feature failed, ranked by how much it hurts times how often it turned up. "
+              "Each failed conversation is counted once, under the first thing that went wrong.")
+    if rn and n and rn < n:
+        kicker += (f" Flagged conversations were picked on purpose, so the counts show which problems matter, not how often they happen overall; "
+                   f"the {rn} picked at random give a rough rate.")
+    table = f"""<div class="tablewrap"><table class="bar found">
+<thead><tr><th scope="col">Failure mode</th><th scope="col">How often</th><th scope="col">How bad</th><th scope="col">Example</th>{'<th scope="col">Suggested bar</th>' if has_target else ''}</tr></thead>
+<tbody>{''.join(rows)}</tbody></table></div>"""
+    out = [section("Failure modes found", table, "found", kicker)]
+
+    facts = []
+    for key, name in (("source", "What was read"), ("sampled", "How it was picked"), ("reviewer", "Read and marked by")):
+        if an.get(key):
+            facts.append(f"<div><dt>{name}</dt><dd>{e(an[key])}</dd></div>")
+    marked = f"{n} conversations, {an.get('failed')} failed"
+    if an.get("skipped"):
+        marked += f", {an['skipped']} skipped"
+    facts.append(f"<div><dt>Result</dt><dd>{e(marked)}</dd></div>")
+    if an.get("from_suggestion"):
+        facts.append(f"<div><dt>Taken from Claude's suggestions</dt><dd>{an['from_suggestion']} labels, each accepted by the reviewer</dd></div>")
+    sat = an.get("last_new_at")
+    body = f'<dl class="facts ops">{"".join(facts)}</dl>'
+    if sat and n:
+        quiet = n - sat
+        enough = quiet >= max(15, int(0.25 * n))
+        body += (f'<p class="lead sat">The last new failure mode turned up at conversation {sat} of {n}. '
+                 + (f"The {quiet} read after it found nothing new, so the list is likely complete for this kind of traffic." if enough
+                    else f"Only {quiet} were read after it, so more problems may still turn up: read about 20 more before trusting the list.")
+                 + "</p>")
+    if an.get("evidence"):
+        body += f'<p class="cite">Evidence {chips(an.get("evidence"), idx)}</p>'
+    out.append(section("How we looked", body, "method"))
+    return out
+
+
 def render(d, theme, verdict_colours=None, for_print=False):
     """verdict_colours: "semantic" (green, blue, amber, red by call) or "brand" (the brand accent).
     Default: brand under a brand theme, semantic otherwise. for_print: appendix opened, for the --pdf path."""
@@ -171,7 +254,7 @@ def render(d, theme, verdict_colours=None, for_print=False):
     mode = d["mode"]
     v = d.get("verdict") or {}
     call = v.get("call")
-    label, sub = VERDICTS[call] if mode == "review" else BAR_BADGE
+    label, sub = VERDICTS[call] if mode == "review" else (ANALYSIS_BADGE if mode == "analysis" else BAR_BADGE)
     warnings = list(d.get("warnings", [])) + D.auto_warnings(d)
 
     # ----- header and verdict -----
@@ -179,7 +262,7 @@ def render(d, theme, verdict_colours=None, for_print=False):
     in_brand = " in-brand" if (verdict_colours or ("brand" if theme.get("brand") else "semantic")) == "brand" else ""
     docline = "".join(f"<div><dt>{k}</dt><dd>{val}</dd></div>" for k, val in (
         ("AI feature", e(d["feature"])),
-        ("Stage", "Quality bar" if mode == "bar" else "Readiness review"),
+        ("Stage", {"bar": "Quality bar", "analysis": "Error analysis"}.get(mode, "Readiness review")),
         ("Status", e(d.get("status", "draft").capitalize())),
         ("Date", e(fmt_date(d["date"]))),
     ))
@@ -198,6 +281,13 @@ def render(d, theme, verdict_colours=None, for_print=False):
         summary = v["summary"]
         foot = confidence(v["confidence"])
         vclass = f"v-{call}"
+    elif mode == "analysis":
+        an = d.get("analysis") or {}
+        top = D.rank(fms)[0] if fms else None
+        summary = d.get("summary") or (f"{an.get('failed')} of {an.get('reviewed')} conversations went wrong."
+                                        + (f" The one that hurts most: {top['name']} ({top['count']})." if top else ""))
+        foot = ""
+        vclass = "v-bar v-analysis"
     else:
         must = sum(1 for fm in fms if fm.get("must_pass"))
         summary = d.get("summary") or f"{len(fms)} failure modes, {must} of them must pass before launch."
@@ -205,11 +295,16 @@ def render(d, theme, verdict_colours=None, for_print=False):
         vclass = "v-bar"
 
     left_items = []
-    if mode == "review":
+    if mode == "analysis" and not d.get("reasons"):
+        an = d.get("analysis") or {}
+        for fm in D.rank(fms)[:3]:
+            left_items.append(f"<li><span><b>{e(fm['name'])}</b>: {fm.get('count')} of {an.get('reviewed')} read</span></li>")
+        left = f'<div class="card"><h2 class="label">Biggest problems</h2><ol class="reasons">{"".join(left_items)}</ol></div>'
+    elif mode in ("review", "analysis"):
         for r in d.get("reasons", []):
             txt, ev = text_or_item(r)
             left_items.append(f"<li><span>{e(txt)}</span>{chips(ev, idx) if ev else ''}</li>")
-        left = f'<div class="card"><h2 class="label">Why</h2><ol class="reasons">{"".join(left_items)}</ol></div>'
+        left = f'<div class="card"><h2 class="label">{"What we found" if mode == "analysis" else "Why"}</h2><ol class="reasons">{"".join(left_items)}</ol></div>'
     else:
         for fm in fms:
             if fm.get("must_pass"):
@@ -225,8 +320,8 @@ def render(d, theme, verdict_colours=None, for_print=False):
             + "</li>")
     nx = d.get("next") or {}
     flip_title = "What would change the call"
-    if not flips and mode == "bar":
-        flip_title = "Before results come in"
+    if not flips and mode in ("bar", "analysis"):
+        flip_title = "Before results come in" if mode == "bar" else "Next steps"
         flips = [f"<li>{e(x)}</li>" for x in (nx.get("steps") or [])]
     warn_html = "".join(f'<div class="warn" role="note"><b>Warning</b><p>{e(w)}</p></div>' for w in warnings)
 
@@ -268,56 +363,59 @@ def render(d, theme, verdict_colours=None, for_print=False):
         body += f'<p class="cite">Evidence {chips(st.get("evidence"), idx)}</p>'
     parts.append(section("What's at stake", body, "stakes"))
 
-    # ----- the bar and the results -----
-    frows = []
-    lo = scale_floor(fms)
-    show_res = mode == "review" or any(fm.get("result") for fm in fms)
-    for fm in fms:
-        r = fm.get("result") or {}
-        k = fm.get("every_time")
-        how = CHECK_NAME.get(fm.get("check"), fm.get("check"))
-        if fm.get("checked_by"):
-            how += f", {fm['checked_by']}"
-        must = '<span class="must">Must pass</span>' if fm.get("must_pass") else ""
-        target = f'<span class="target">{pct(fm["target"])}</span>'
-        if isinstance(k, int) and k > 1:
-            target += f'<span class="how-checked">{k} runs in a row</span>'
-        if r:
-            ci = D.wilson(r.get("pass_rate"), r.get("cases"))
-            ok = D.meets(fm)
-            state = "met" if ok else ("missed" if ok is False else "")
-            notes = []
-            eff = D.effective_rate(fm)
-            if isinstance(k, int) and k > 1 and eff is not None:
-                kind = "measured" if D._num(r.get("all_runs_pass_rate")) else "estimated"
-                notes.append(f'<span class="res-note{" bad" if ok is False else ""}">{pct(eff)} pass all {k} runs ({kind})</span>')
-            if ci and not (isinstance(k, int) and k > 1):
-                notes.append(f'<span class="res-note">Likely {ci[0]:.0f}% to {ci[1]:.0f}%</span>')
-            if ok is False:
-                notes.append('<span class="res-note bad">Below the bar</span>')
-            res = (f'<div class="res-line"><span class="res-num">{pct(r["pass_rate"])}</span><span class="res-n">on {r["cases"]} cases</span></div>'
-                   f'{result_svg(eff if eff is not None else r["pass_rate"], None if (isinstance(k, int) and k > 1) else ci, fm["target"], state, lo)}{"".join(notes)}{chips(r.get("evidence"), idx)}')
-        else:
-            res = '<span class="nores">No result yet</span>'
-        frows.append(f"""<tr id="fm-{e(fm['id'])}">
-  <th scope="row"><span class="rname"><span class="fid">{e(fm['id'])}</span>{e(fm['name'])}</span><span class="rq">{e(fm['definition'])}</span>{must}{chips(fm.get("evidence"), idx) if fm.get("evidence") else ""}</th>
-  <td class="how" data-label="How it's checked"><span class="how-checked">{e(how)}</span></td>
-  <td class="tgt" data-label="Bar">{target}</td>
-  {f'<td class="res" data-label="Result">{res}</td>' if show_res else ""}
-</tr>""")
-    legend = ('<div class="legend"><span><svg width="16" height="16" viewBox="0 0 16 16"><line x1="8" x2="8" y1="1" y2="15" stroke="var(--primary)" stroke-width="2"/></svg>Bar</span>'
-              '<span><svg width="30" height="16" viewBox="0 0 30 16"><line x1="3" x2="27" y1="8" y2="8" stroke="var(--text)" stroke-width="1.5"/><circle cx="15" cy="8" r="4" fill="var(--text)"/></svg>Result and its likely range (95%)</span>'
-              f'<span>Scale {lo}% to 100%</span></div>')
-    has_results = any(fm.get("result") for fm in fms)
-    bar_kicker = ("One row per way the feature can fail users. The bar is the pass rate needed before launch."
-                  + (" The line under each result shows how far it could move with more cases." if has_results else ""))
-    bar_when = ""
-    if bar.get("set_on"):
-        when = "before" if bar.get("before_results") else ("after" if bar.get("before_results") is False else "")
-        bar_when = f' Agreed {e(fmt_date(bar["set_on"]))}' + (f", {when} results were seen." if when else ".")
-    parts.append(section("Quality bar and results" if has_results else "Quality bar", f"""<div class="tablewrap"><table class="bar">
-<thead><tr><th scope="col">Failure mode</th><th scope="col">How it's checked</th><th scope="col">Bar</th>{'<th scope="col">Result</th>' if show_res else ''}</tr></thead>
-<tbody>{''.join(frows)}</tbody></table></div>{legend if has_results else ''}""", "bar", bar_kicker + bar_when))
+    if mode == "analysis":
+        parts += analysis_parts(d, idx)
+    else:
+        # ----- the bar and the results -----
+        frows = []
+        lo = scale_floor(fms)
+        show_res = mode == "review" or any(fm.get("result") for fm in fms)
+        for fm in fms:
+            r = fm.get("result") or {}
+            k = fm.get("every_time")
+            how = CHECK_NAME.get(fm.get("check"), fm.get("check"))
+            if fm.get("checked_by"):
+                how += f", {fm['checked_by']}"
+            must = '<span class="must">Must pass</span>' if fm.get("must_pass") else ""
+            target = f'<span class="target">{pct(fm["target"])}</span>'
+            if isinstance(k, int) and k > 1:
+                target += f'<span class="how-checked">{k} runs in a row</span>'
+            if r:
+                ci = D.wilson(r.get("pass_rate"), r.get("cases"))
+                ok = D.meets(fm)
+                state = "met" if ok else ("missed" if ok is False else "")
+                notes = []
+                eff = D.effective_rate(fm)
+                if isinstance(k, int) and k > 1 and eff is not None:
+                    kind = "measured" if D._num(r.get("all_runs_pass_rate")) else "estimated"
+                    notes.append(f'<span class="res-note{" bad" if ok is False else ""}">{pct(eff)} pass all {k} runs ({kind})</span>')
+                if ci and not (isinstance(k, int) and k > 1):
+                    notes.append(f'<span class="res-note">Likely {ci[0]:.0f}% to {ci[1]:.0f}%</span>')
+                if ok is False:
+                    notes.append('<span class="res-note bad">Below the bar</span>')
+                res = (f'<div class="res-line"><span class="res-num">{pct(r["pass_rate"])}</span><span class="res-n">on {r["cases"]} cases</span></div>'
+                       f'{result_svg(eff if eff is not None else r["pass_rate"], None if (isinstance(k, int) and k > 1) else ci, fm["target"], state, lo)}{"".join(notes)}{chips(r.get("evidence"), idx)}')
+            else:
+                res = '<span class="nores">No result yet</span>'
+            frows.append(f"""<tr id="fm-{e(fm['id'])}">
+      <th scope="row"><span class="rname"><span class="fid">{e(fm['id'])}</span>{e(fm['name'])}</span><span class="rq">{e(fm['definition'])}</span>{must}{chips(fm.get("evidence"), idx) if fm.get("evidence") else ""}</th>
+      <td class="how" data-label="How it's checked"><span class="how-checked">{e(how)}</span></td>
+      <td class="tgt" data-label="Bar">{target}</td>
+      {f'<td class="res" data-label="Result">{res}</td>' if show_res else ""}
+    </tr>""")
+        legend = ('<div class="legend"><span><svg width="16" height="16" viewBox="0 0 16 16"><line x1="8" x2="8" y1="1" y2="15" stroke="var(--primary)" stroke-width="2"/></svg>Bar</span>'
+                  '<span><svg width="30" height="16" viewBox="0 0 30 16"><line x1="3" x2="27" y1="8" y2="8" stroke="var(--text)" stroke-width="1.5"/><circle cx="15" cy="8" r="4" fill="var(--text)"/></svg>Result and its likely range (95%)</span>'
+                  f'<span>Scale {lo}% to 100%</span></div>')
+        has_results = any(fm.get("result") for fm in fms)
+        bar_kicker = ("One row per way the feature can fail users. The bar is the pass rate needed before launch."
+                      + (" The line under each result shows how far it could move with more cases." if has_results else ""))
+        bar_when = ""
+        if bar.get("set_on"):
+            when = "before" if bar.get("before_results") else ("after" if bar.get("before_results") is False else "")
+            bar_when = f' Agreed {e(fmt_date(bar["set_on"]))}' + (f", {when} results were seen." if when else ".")
+        parts.append(section("Quality bar and results" if has_results else "Quality bar", f"""<div class="tablewrap"><table class="bar">
+    <thead><tr><th scope="col">Failure mode</th><th scope="col">How it's checked</th><th scope="col">Bar</th>{'<th scope="col">Result</th>' if show_res else ''}</tr></thead>
+    <tbody>{''.join(frows)}</tbody></table></div>{legend if has_results else ''}""", "bar", bar_kicker + bar_when))
 
     # ----- trust checks -----
     trust = D.trust_index(d)
