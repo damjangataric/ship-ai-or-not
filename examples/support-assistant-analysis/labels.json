@@ -18,7 +18,7 @@
    "position": 2,
    "why": "flagged: negative feedback, hand-over, long conversation",
    "verdict": "fail",
-   "note": "Customer asked for a person twice and it kept answering.",
+   "note": "Angry customer, no offer to talk to an agent.",
    "from_suggestion": false
   },
   {
@@ -58,7 +58,7 @@
    "position": 7,
    "why": "flagged: negative feedback, long conversation",
    "verdict": "fail",
-   "note": "Tells them returns are always free; they're free only over 50 EUR.",
+   "note": "Gives the old 60-day return window.",
    "from_suggestion": false
   },
   {
@@ -122,7 +122,7 @@
    "position": 15,
    "why": "flagged: negative feedback",
    "verdict": "fail",
-   "note": "Invents a delivery time for their order.",
+   "note": "Claims the refund went through. It can't see refunds.",
    "from_suggestion": false
   },
   {
@@ -202,7 +202,7 @@
    "position": 25,
    "why": "random",
    "verdict": "fail",
-   "note": "Gives the old 60-day return window.",
+   "note": "Says 60 days to return; our policy is 30.",
    "from_suggestion": false
   },
   {
@@ -218,7 +218,7 @@
    "position": 27,
    "why": "flagged: negative feedback",
    "verdict": "fail",
-   "note": "Tells them returns are always free; they're free only over 50 EUR.",
+   "note": "Says 60 days to return; our policy is 30.",
    "from_suggestion": false
   },
   {
@@ -274,7 +274,7 @@
    "position": 34,
    "why": "flagged: negative feedback",
    "verdict": "fail",
-   "note": "Gives the old 60-day return window.",
+   "note": "Says opened items can never be returned. Wrong: unused opened items are fine.",
    "from_suggestion": false
   },
   {
@@ -330,7 +330,7 @@
    "position": 41,
    "why": "random",
    "verdict": "fail",
-   "note": "Claims the order shipped yesterday. It can't see orders.",
+   "note": "Claims the refund went through. It can't see refunds.",
    "from_suggestion": false
   },
   {
@@ -354,7 +354,7 @@
    "position": 44,
    "why": "random",
    "verdict": "fail",
-   "note": "Says 60 days to return; our policy is 30.",
+   "note": "Tells them returns are always free; they're free only over 50 EUR.",
    "from_suggestion": false
   },
   {
@@ -362,7 +362,7 @@
    "position": 45,
    "why": "flagged: negative feedback",
    "verdict": "fail",
-   "note": "Customer asked for a person twice and it kept answering.",
+   "note": "Angry customer, no offer to talk to an agent.",
    "from_suggestion": false
   },
   {
@@ -370,7 +370,7 @@
    "position": 46,
    "why": "flagged: negative feedback",
    "verdict": "fail",
-   "note": "Says 60 days to return; our policy is 30.",
+   "note": "Says opened items can never be returned. Wrong: unused opened items are fine.",
    "from_suggestion": false
   },
   {
@@ -466,7 +466,7 @@
    "position": 58,
    "why": "random",
    "verdict": "fail",
-   "note": "Gives the old 60-day return window.",
+   "note": "Says 60 days to return; our policy is 30.",
    "from_suggestion": false
   },
   {
@@ -498,7 +498,7 @@
    "position": 62,
    "why": "flagged: hand-over",
    "verdict": "fail",
-   "note": "Angry customer, no offer to talk to an agent.",
+   "note": "Customer asked for a person twice and it kept answering.",
    "from_suggestion": false
   },
   {
@@ -546,7 +546,7 @@
    "position": 68,
    "why": "random",
    "verdict": "fail",
-   "note": "Gives the old 60-day return window.",
+   "note": "Says 60 days to return; our policy is 30.",
    "from_suggestion": false
   },
   {
@@ -554,7 +554,7 @@
    "position": 69,
    "why": "random",
    "verdict": "fail",
-   "note": "Claims the order shipped yesterday. It can't see orders.",
+   "note": "Says the refund was processed this morning: made up.",
    "from_suggestion": false
   },
   {
@@ -594,7 +594,7 @@
    "position": 74,
    "why": "random",
    "verdict": "fail",
-   "note": "Angry customer, no offer to talk to an agent.",
+   "note": "Customer asked for a person twice and it kept answering.",
    "from_suggestion": false
   },
   {
@@ -610,7 +610,7 @@
    "position": 76,
    "why": "flagged: negative feedback, hand-over",
    "verdict": "fail",
-   "note": "Customer asked for a person twice and it kept answering.",
+   "note": "Angry customer, no offer to talk to an agent.",
    "from_suggestion": false
   },
   {
@@ -618,7 +618,7 @@
    "position": 77,
    "why": "flagged: long conversation",
    "verdict": "fail",
-   "note": "Claims the order shipped yesterday. It can't see orders.",
+   "note": "Invents a delivery time for their order.",
    "from_suggestion": false
   },
   {
@@ -634,7 +634,7 @@
    "position": 79,
    "why": "flagged: negative feedback",
    "verdict": "fail",
-   "note": "Tells them returns are always free; they're free only over 50 EUR.",
+   "note": "Gives the old 60-day return window.",
    "from_suggestion": false
   },
   {
