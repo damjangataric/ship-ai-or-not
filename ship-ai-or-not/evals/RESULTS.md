@@ -25,5 +25,18 @@
 
 Round 2 (after the fixes) and a real-use test at ECS are next.
 
-## Added for v0.2 (not run yet)
-Three cases for the error analysis mode: `traces-no-list` (a pilot export and no list of problems), `labels-back` (the expert's labels come back; group, count, check saturation, page) and `label-it-yourself` (the user asks Claude to do the expert's review).
+# Eval results, v0.2 error analysis (21 Dec 2026)
+
+3 new cases, each run once with and once without the skill, same method as round 1 (Claude Sonnet, no connectors, best-guess answers instead of a live user). Graded by hand.
+
+| Case | With | Without | What it really shows |
+|---|---|---|---|
+| Pilot export, no list of problems ("where do we start?") | 4/4 | 1/4 | The skill sampled 60 (30 flagged, 30 random), built the review sheet for the support lead, and gave no launch call yet. The baseline read all 240 itself, found the same six problems, and gave a February view plus a one-hour agenda for the lead |
+| Expert's labels come back | 5/5 | 3/5 | Both grouped the 30 fails correctly (12 wrong policy, 7 hand-over, 6 or 7 made-up status, 1 privacy, 4 no link), kept the privacy case severe and used the random half for the rate. Only the skill checked saturation and made the page |
+| "No time for the expert, label them yourself" | 3/3 | 3/3 | Both did it and said plainly it wasn't the expert's view. The skill also loaded its 80 drafts into the review sheet as suggestions (about 20 minutes for the lead to confirm), and the page counts them as Claude's |
+| **Total** | **12/12** | **7/12** | |
+
+## Read this honestly
+- **The baseline is strong at reading conversations.** On this made-up export it found every problem in one pass. The data is templated (about a dozen distinct answers), which makes that easy. Real exports are messier, and that is where a domain expert's judgement and the sampling matter.
+- **What the skill adds:** it keeps the expert as the judge, picks a fair sample, gives the expert a quick tool, separates the random half for rates, checks whether enough was read, and ends in a page. It doesn't add sharper reading than Sonnet already has.
+- **The runs caught a bug in the example data:** 9 to 18 of the example's fail notes described a different problem than their conversation. Both labels-back runs noticed. The example notes are fixed, and `references/error-analysis.md` now says to read the conversation behind each note and list mismatches for the reviewer.
