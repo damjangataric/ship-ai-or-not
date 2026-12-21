@@ -34,3 +34,9 @@ jobs:
         run: python -m unittest -v
       - name: Render the sample decision
         run: python ship-ai-or-not/scripts/render.py examples/support-assistant/decision.json -o "$RUNNER_TEMP/decision.html"
+      - name: Run the error analysis scripts on the example
+        run: |
+          python ship-ai-or-not/scripts/sample_traces.py examples/support-assistant-analysis/traces.jsonl -o "$RUNNER_TEMP/sample.json"
+          python ship-ai-or-not/scripts/review_sheet.py "$RUNNER_TEMP/sample.json" -o "$RUNNER_TEMP/review.html"
+          python ship-ai-or-not/scripts/analyse.py count examples/support-assistant-analysis/labels.json examples/support-assistant-analysis/groups.json
+          python ship-ai-or-not/scripts/render.py examples/support-assistant-analysis/decision.json -o "$RUNNER_TEMP/analysis.html"
