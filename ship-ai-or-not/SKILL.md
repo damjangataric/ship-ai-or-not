@@ -22,7 +22,7 @@ Helps CPOs, Heads of Product, and Principal and Senior PMs make a defensible cal
 ## How the pieces fit
 
 ```
-conversation ──► decision.json (saved state) ──► scripts/render.py ──► decision.html (+ print to PDF)
+conversation ──► decision.json (saved state) ──► scripts/render.py ──► <feature>-<kind>-v1.html (+ print to PDF)
                    checked by scripts/decision.py      theme: brand pack > style given now > default
 ```
 
@@ -67,8 +67,8 @@ Record each fact as an evidence item with source and strength (`references/evide
 ### 2a. Find what goes wrong (analysis mode)
 Follow `references/error-analysis.md`:
 1. Pick 60 to 100 conversations from the export: `python scripts/sample_traces.py <export> -o sample.json`.
-2. Make the review sheet: `python scripts/review_sheet.py sample.json -o review.html --reviewer "<name>"`. Give it to the user for their domain expert, with the how-to in one line: mark pass or fail, and write the first thing that went wrong in plain words.
-3. When `labels.json` comes back, `python scripts/analyse.py summary labels.json`, then group the fail notes into 3 to 7 failure modes (`groups.json`). Show them with counts and an example each; the user merges, renames and sets severity.
+2. Make the review sheet: `python scripts/review_sheet.py sample.json --reviewer "<name>"`. It saves `<export>-review-sheet-<date>-<time>.html`. Give it to the user for their domain expert, with the how-to in one line: mark pass or fail, and write the first thing that went wrong in plain words.
+3. When the labels file (`<export>-labels-<date>-<time>.json`) comes back, copy it to `labels.json` (if there are several, the latest date and time wins), run `python scripts/analyse.py summary labels.json`, then group the fail notes into 3 to 7 failure modes (`groups.json`). Show them with counts and an example each; the user merges, renames and sets severity.
 4. `python scripts/analyse.py count labels.json groups.json --sample sample.json` for counts, examples and the saturation check. If new problems were still turning up near the end, ask for about 20 more.
 5. Write `decision.json` (`mode: "analysis"`), render the findings page, and offer the next step: `python scripts/analyse.py to-bar decision.json -o bar.json` starts the quality bar from the findings.
 Never mark conversations yourself as the reviewer. Only draft suggestions (`--suggest`) when the user asks, and the page says how many labels came from them.
@@ -94,17 +94,22 @@ Follow `references/review.md`. Render the page and show the draft in chat in 3 t
 ### 4. Outcome
 1. Set `status` to `final` only if the user says so.
 2. Run the **sharing check** (`references/sharing.md`) and include the script's `sharing note` lines.
-3. Run the writing check in `references/document.md` over the text fields (or the unslop skill, if installed), then render. Give the user the file and a 3-line summary.
+3. Run the writing check in `references/document.md` over the text fields (or the unslop skill, if installed), then render. Give the user the page, its `.json` and a 3-line summary.
 4. Offer one next step: for a bar, a plan to collect inputs and label cases; for `ship-limited`, the rollout note; for `hold`, the fix list as tickets (drafted, not created); for `stop`, a short note to stakeholders.
 
 ## Rendering
 
 ```
-python scripts/render.py decision.json -o decision.html                       # default look
-python scripts/render.py decision.json -o decision.html --pdf                 # also decision.pdf
-python scripts/render.py decision.json -o decision.html --brand <pack folder or .zip>  # brand-system pack
-python scripts/render.py decision.json -o decision.html --style style.json     # style given now
+python scripts/render.py decision.json                                # default look
+python scripts/render.py decision.json --pdf                          # also the PDF
+python scripts/render.py decision.json --brand <pack folder or .zip>  # brand-system pack
+python scripts/render.py decision.json --style style.json             # style given now
 ```
+- **File names carry the version.** Without `-o` (or with `-o <folder>`), the script saves `<feature>-<kind>-v1.html`, the matching `.json` (the saved state behind that page) and the `.pdf` if asked. The number goes up only when the page or the data changed since the last render, and the page shows it.
+  - Give the user the files under these names. Don't rename them or hand over a bare `decision.html` or `decision.json`.
+  - Keep working in `decision.json`; it remembers the number. If the user brings back a versioned `.json`, take the one with the highest number and copy it to `decision.json` first.
+  - `-o page.html` writes exactly that name, with no version. Don't use it for files the user downloads.
+  - `<kind>` is `quality-bar`, `readiness-review` or `error-analysis`.
 - The script refuses to render while `decision.json` has problems and lists them. Fix every one and run it again. Never hand-write the page instead.
 - **Styling order:** an installed brand-system pack (a skill folder named `<something>-brand` with `brand.json` and `css/brand.css` or `tokens.json`: ask "Use the <Brand> style?"); if none, ask **once** whether they can upload one (`--brand` takes a zip); otherwise a style given now (`style.json`: `primary`, `accent`, `text`, `bg`, `font`, `heading_font`, `logo`, `google_fonts`); otherwise the default. With a brand, offer the call colours (green ship, blue ship limited, amber hold, red stop) as the alternative: `--verdict-colours semantic`.
 - Read the script's `theme note` lines and mention colour swaps in one line. Read its `sharing note` lines for the sharing check.
@@ -137,7 +142,7 @@ python scripts/render.py decision.json -o decision.html --style style.json     #
 - `references/sharing.md`: what not to put on a shared page without asking
 - `scripts/import_results.py`: eval export (CSV, JSON, JSONL) to pass rates per score
 - `scripts/sample_traces.py` (pick conversations), `scripts/review_sheet.py` (expert's review page), `scripts/analyse.py` (counts, saturation, findings to bar)
-- `scripts/decision.py` (check), `scripts/render.py` (page), `scripts/theme.py` (look). Standard library only, Python 3.8+.
+- `scripts/decision.py` (check), `scripts/render.py` (page), `scripts/theme.py` (look), `scripts/versioning.py` (file names). Standard library only, Python 3.8+.
 
 ## Method
 Error analysis, binary pass/fail per failure mode, one domain expert as the judge of good, and checking AI judges against human labels (Hamel Husain and Shreya Shankar); capability versus regression evals and pass^k for consistency (Anthropic, "Demystifying evals for AI agents"); release gates with a rollback path and an owner; 95% Wilson intervals for small samples; Itamar Gilad's confidence meter for evidence strength.

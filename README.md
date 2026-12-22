@@ -58,8 +58,10 @@ It reads results pasted, as CSV or JSON, or from Jira, Confluence and eval platf
 
 ## What you get
 
-- `decision.json`: the saved state. A bar becomes a review later in the same file.
-- `decision.html`: the page. The call and a strip with each failure mode against its bar sit at the top, so the answer reads without scrolling; trust checks, how it runs and next steps follow, and the evidence sits in an appendix. Share the file or print it to PDF. In your brand if you have a [brand-system](https://github.com/damjangataric/brand-system) pack.
+- `decision.json`: the working file Claude keeps up to date. A bar becomes a review later in the same file.
+- `<feature>-<kind>-v1.html`, for example `support-assistant-readiness-review-v1.html`: the page. The call and a strip with each failure mode against its bar sit at the top, so the answer reads without scrolling; trust checks, how it runs and next steps follow, and the evidence sits in an appendix. Share the file or print it to PDF. In your brand if you have a [brand-system](https://github.com/damjangataric/brand-system) pack.
+
+The page comes with a matching `.json`, the saved state behind it. The number in the names goes up each time something changed, and the page shows it, so the highest number in your downloads is the latest. Review sheets and saved labels carry the date and time instead.
 
 ## What it doesn't do
 

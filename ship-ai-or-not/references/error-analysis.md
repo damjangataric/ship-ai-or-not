@@ -21,12 +21,12 @@ The method follows Hamel Husain and Shreya Shankar's error analysis: read real t
 
 ## 3. The expert reads and marks
 
-`python scripts/review_sheet.py sample.json -o review.html --reviewer "<name>"`
+`python scripts/review_sheet.py sample.json --reviewer "<name>"` saves `<export>-review-sheet-<date>-<time>.html`.
 
 - The **reviewer** is the one person who knows what good looks like for this feature (`bar.judge` later): a support lead, a clinician, a senior account manager. Not a committee, and not Claude.
-- They open `review.html` in a browser (it works offline and sends nothing anywhere), mark each conversation pass, fail or skip, and write one line on the **first** thing that went wrong. Plain words, what happened, not a category: "Says 60 days to return; our policy is 30", not "hallucination".
+- They open the sheet in a browser (it works offline and sends nothing anywhere), mark each conversation pass, fail or skip, and write one line on the **first** thing that went wrong. Plain words, what happened, not a category: "Says 60 days to return; our policy is 30", not "hallucination".
 - About 1 to 2 minutes a conversation: an hour for 60. Tell the user this up front.
-- They press **Save labels** and give `labels.json` back.
+- They press **Save labels** and give the downloaded file back. Each save is a new file, `<export>-labels-<date>-<time>.json`, so the latest is easy to find. Copy the latest to `labels.json` for the next steps.
 
 **Suggestions.** If the user asks, Claude can draft a verdict and note per conversation (`--suggest suggestions.json`). The sheet shows each draft as a suggestion the reviewer can take with one click. It never fills anything in by itself, and the page counts how many labels came from suggestions. Don't offer this by default: a reviewer who starts from Claude's view tends to keep it, and the point is their judgement. It helps most on a second round, once the reviewer has done one round alone.
 
