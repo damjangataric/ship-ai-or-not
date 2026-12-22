@@ -405,7 +405,7 @@ def sharing_flags(d):
                     out.append(f"{where} has {kind} ({m.group(0)!r}): ask before sharing")
         elif isinstance(value, dict):
             for k, v in value.items():
-                if k not in ("skipped", "date", "decide_by", "set_on", "mode", "status", "lang", "schema_version"):
+                if k not in ("skipped", "date", "decide_by", "set_on", "mode", "status", "lang", "schema_version", "file_version"):
                     scan(v, f"{where}.{k}" if where else k)
         elif isinstance(value, list):
             for i, v in enumerate(value):

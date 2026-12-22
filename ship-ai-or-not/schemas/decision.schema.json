@@ -7,6 +7,11 @@
   "required": ["title", "feature", "question", "mode", "date", "stakes", "failure_modes"],
   "properties": {
     "schema_version": {"const": "1"},
+    "file_version": {
+      "type": "object",
+      "description": "Written by scripts/render.py: the version in the downloaded files' names. Don't edit.",
+      "properties": {"number": {"type": "integer", "minimum": 1}, "fingerprint": {"type": "string"}}
+    },
     "title": {"type": "string"},
     "feature": {"type": "string", "description": "The AI feature's name"},
     "question": {"type": "string"},

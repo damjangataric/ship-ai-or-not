@@ -3,10 +3,13 @@
 Standard library only.
 
 Usage:
-  python render.py decision.json -o decision.html
-  python render.py decision.json -o decision.html --brand path/to/acme-brand      use a brand-system pack
-  python render.py decision.json -o decision.html --style style.json              use a style given on the spot
-  python render.py decision.json -o decision.html --pdf                           also save decision.pdf (needs Chrome, Chromium or Edge)
+  python render.py decision.json                  saves <title>-<kind>-v1.html and .json next to it; the number goes
+                                                  up when something changed since the last render
+  python render.py decision.json -o out/          the same, in another folder
+  python render.py decision.json -o page.html     exactly this file, with no version number
+  python render.py decision.json --brand path/to/acme-brand      use a brand-system pack
+  python render.py decision.json --style style.json              use a style given on the spot
+  python render.py decision.json --pdf                           also save the PDF (needs Chrome, Chromium or Edge)
   python render.py decision.json --check                                          only check the file
 
 The page refuses to render while decision.json has problems (see decision.py), so a broken
@@ -22,6 +25,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import decision as D  # noqa: E402
 import theme as T  # noqa: E402
+import versioning as V  # noqa: E402
 
 ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets")
 
@@ -247,7 +251,7 @@ def analysis_parts(d, idx):
     return out
 
 
-def render(d, theme, verdict_colours=None, for_print=False):
+def render(d, theme, verdict_colours=None, for_print=False, version=None):
     """verdict_colours: "semantic" (green, blue, amber, red by call) or "brand" (the brand accent).
     Default: brand under a brand theme, semantic otherwise. for_print: appendix opened, for the --pdf path."""
     idx = D.evidence_index(d)
@@ -265,7 +269,7 @@ def render(d, theme, verdict_colours=None, for_print=False):
         ("Stage", {"bar": "Quality bar", "analysis": "Error analysis"}.get(mode, "Readiness review")),
         ("Status", e(d.get("status", "draft").capitalize())),
         ("Date", e(fmt_date(d["date"]))),
-    ))
+    ) + ((("Version", str(version)),) if version else ()))
     people = []
     for key, name in (("decider", "Decider"), ("prepared_by", "Prepared by")):
         if d.get(key):
@@ -580,10 +584,16 @@ def save_pdf(html_path, pdf_path):
     return None if os.path.isfile(pdf_path) else "the browser did not write a PDF; open the page and use its Save as PDF button"
 
 
+def file_stem(d):
+    """The start of the downloaded files' names, before the version."""
+    kind = {"bar": "quality-bar", "analysis": "error-analysis"}.get(d["mode"], "readiness-review")
+    return f"{V.slug(d['feature'])}-{kind}"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("decision")
-    ap.add_argument("-o", "--out")
+    ap.add_argument("-o", "--out", help="a folder for the versioned files, or an exact file name (then without a version)")
     ap.add_argument("--brand", help="a brand-system pack: its folder (brand.json with css/brand.css or tokens.json) or a .zip of it")
     ap.add_argument("--style", help="JSON file with a style given on the spot")
     ap.add_argument("--verdict-colours", choices=["brand", "semantic"],
@@ -609,10 +619,31 @@ def main(argv=None):
         with open(a.style, encoding="utf-8") as fh:
             style = json.load(fh)
     th = T.resolve(brand=a.brand, style=style, base_dir=os.path.dirname(os.path.abspath(a.style)) if a.style else ".")
-    out = a.out or os.path.splitext(a.decision)[0] + ".html"
+    version = None
+    if a.out and a.out.endswith(("/", os.sep)):
+        os.makedirs(a.out, exist_ok=True)
+    if a.out and not os.path.isdir(a.out):
+        out = a.out
+    else:
+        folder = a.out or os.path.dirname(os.path.abspath(a.decision))
+        stem = file_stem(d)
+        before = V.number(d)
+        d[V.KEY] = V.next_version(d, render(d, th, a.verdict_colours), folder, stem)
+        version = V.number(d)
+        out = os.path.join(folder, f"{stem}-v{version}.html")
     with open(out, "w", encoding="utf-8") as fh:
-        fh.write(render(d, th, a.verdict_colours))
+        fh.write(render(d, th, a.verdict_colours, version=version))
     print(f"Wrote {out} (theme: {th['name']})")
+    if version:
+        saved = os.path.splitext(out)[0] + ".json"
+        V.write_json(saved, d)
+        print(f"Wrote {saved} (the saved state behind this page)")
+        if version == before:
+            print(f"  version note: nothing changed since v{version}, so the number stays")
+        if not V.is_versioned(a.decision):
+            V.write_json(a.decision, d)   # the working file remembers the number
+        elif os.path.abspath(saved) != os.path.abspath(a.decision):
+            print(f"  version note: {os.path.basename(a.decision)} is left as it was; continue in {os.path.basename(saved)}")
     for n in th["notes"]:
         print("  theme note:", n)
     for n in D.sharing_flags(d):
@@ -621,7 +652,7 @@ def main(argv=None):
         pdf = a.pdf or os.path.splitext(out)[0] + ".pdf"
         printable = os.path.splitext(out)[0] + ".print.html"
         with open(printable, "w", encoding="utf-8") as fh:
-            fh.write(render(d, th, a.verdict_colours, for_print=True))
+            fh.write(render(d, th, a.verdict_colours, for_print=True, version=version))
         try:
             err = save_pdf(printable, pdf)
         finally:
