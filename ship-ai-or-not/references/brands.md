@@ -11,9 +11,9 @@ Use the names it prints ("ACME Coffee Co."), not the folder names. A pack the us
 
 ## Find the default
 The default is what the user already told Claude, in this order:
-1. **This chat:** "use the ECS brand". That settles it: use that brand and don't ask.
+1. **This chat:** "use the ACME brand". That settles it: use that brand and don't ask.
 2. **The project's instructions,** such as "Client work for Hive: use the Hive brand".
-3. **The user's own instructions** (account settings, or `CLAUDE.md`), such as "Use the ECS brand unless I name another".
+3. **The user's own instructions** (account settings, or `CLAUDE.md`), such as "Use the ACME brand unless I name another".
 
 If 2 and 3 name different brands, the project wins. If the default isn't installed, say so in one line and offer the ones that are. Never call a brand the default because it comes first in the list, or because the decision is about that company.
 
