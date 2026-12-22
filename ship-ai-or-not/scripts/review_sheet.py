@@ -6,13 +6,15 @@ The page works without a network (it can't send anything anywhere: its content s
 keeps work in the browser as the expert goes, and saves a labels file to hand back to Claude.
 
 Usage:
-  python review_sheet.py sample.json -o review.html
-  python review_sheet.py sample.json -o review.html --suggest suggestions.json --brand <pack> --reviewer "Support lead"
+  python review_sheet.py sample.json                 saves <export>-review-sheet-<date>-<time>.html next to it
+  python review_sheet.py sample.json -o review.html  exactly this name
+  python review_sheet.py sample.json --suggest suggestions.json --brand <pack> --reviewer "Support lead"
 
 suggestions.json (optional) holds Claude's draft per conversation: {"tr-0001": {"verdict": "fail", "note": "..."}}.
 The sheet shows a draft only as a suggestion the expert can take with one click; it never fills it in on its own.
 """
 import argparse
+import datetime as dt
 import hashlib
 import html
 import json
@@ -21,6 +23,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import theme as T  # noqa: E402
+import versioning as V  # noqa: E402
 
 
 def _json_for_script(obj):
@@ -103,6 +106,10 @@ JS = r"""
   try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved && saved.labels) state = saved; } catch (e) {}
   var $ = function (id) { return document.getElementById(id); };
 
+  function stamp(d) {   // local date and time, so files sort by name in the order they were saved
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+  }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
   function lab(id) { return state.labels[id] || (state.labels[id] = { verdict: '', note: '', from_suggestion: false }); }
 
@@ -199,7 +206,7 @@ JS = r"""
     });
     var blob = new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' });
     var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = 'labels.json';
+    a.href = URL.createObjectURL(blob); a.download = DATA.name + '-labels-' + stamp(new Date()) + '.json';
     document.body.appendChild(a); a.click(); a.remove();
   };
   $('load').onchange = function () {
@@ -221,11 +228,16 @@ JS = r"""
 """
 
 
+def base_name(sample):
+    """The start of the sheet's and the labels' file names: the export the conversations came from."""
+    return V.slug(os.path.splitext(str(sample.get("source") or "conversations"))[0])
+
+
 def build(sample, suggestions=None, reviewer="", theme=None):
     theme = theme or T.default()
     convs = sample.get("conversations") or []
     key = hashlib.sha1(("|".join(c.get("id", "") for c in convs) + str(sample.get("source"))).encode("utf-8")).hexdigest()[:12]
-    data = {"source": sample.get("source"), "key": key, "reviewer": reviewer,
+    data = {"source": sample.get("source"), "name": base_name(sample), "key": key, "reviewer": reviewer,
             "conversations": [{"id": c.get("id"), "why": c.get("why", "random"), "turns": c.get("turns", [])} for c in convs],
             "suggestions": suggestions or {}}
     vars_css = ":root{" + "".join(f"--{k}:{v};" for k, v in theme["vars"].items()) + "}"
@@ -262,7 +274,7 @@ def build(sample, suggestions=None, reviewer="", theme=None):
       <li>Read the whole conversation as the customer would.</li>
       <li><b>Pass</b> if a good agent on your team would be happy with every answer. <b>Fail</b> if anything is wrong, risky or unhelpful. <b>Skip</b> only if you can't judge it.</li>
       <li>For a fail, write one line on the <b>first</b> thing that went wrong, in plain words: what happened, not a category. For example: "Says 60 days to return; our policy is 30."</li>
-      <li>Your work stays in this browser as you go. Press <b>Save labels</b> at the end (or any time) and send the labels.json file back.</li>
+      <li>Your work stays in this browser as you go. Press <b>Save labels</b> at the end (or any time) and send the downloaded file back. If you save more than once, send the latest: the date and time are in its name.</li>
     </ol>
   </details>
   <div class="done" id="done" hidden role="status">All conversations are marked. Press <b>Save labels</b> and send the file back.</div>
@@ -304,7 +316,7 @@ def build(sample, suggestions=None, reviewer="", theme=None):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("sample", help="sample.json from sample_traces.py")
-    ap.add_argument("-o", "--out", default="review.html")
+    ap.add_argument("-o", "--out", help="exact file name (default: a dated name next to the sample)")
     ap.add_argument("--suggest", help="Claude's draft labels: {id: {verdict, note}}")
     ap.add_argument("--reviewer", default="", help="the expert's name, filled in on the sheet")
     ap.add_argument("--brand", help="a brand-system pack, for the sheet's colours")
@@ -316,9 +328,11 @@ def main(argv=None):
         with open(a.suggest, encoding="utf-8") as fh:
             sugg = json.load(fh)
     th = T.resolve(brand=a.brand) if a.brand else T.default()
-    with open(a.out, "w", encoding="utf-8") as fh:
+    out = a.out or os.path.join(os.path.dirname(os.path.abspath(a.sample)),
+                                f"{base_name(sample)}-review-sheet-{dt.datetime.now():%Y-%m-%d-%H%M%S}.html")
+    with open(out, "w", encoding="utf-8") as fh:
         fh.write(build(sample, sugg, a.reviewer, th))
-    print(f"Wrote {a.out}: {len(sample.get('conversations') or [])} conversations"
+    print(f"Wrote {out}: {len(sample.get('conversations') or [])} conversations"
           + (f", {len(sugg)} suggestions" if sugg else ""))
     return 0
 
