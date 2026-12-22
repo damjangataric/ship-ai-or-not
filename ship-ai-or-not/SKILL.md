@@ -111,7 +111,7 @@ python scripts/render.py decision.json --style style.json             # style gi
   - `-o page.html` writes exactly that name, with no version. Don't use it for files the user downloads.
   - `<kind>` is `quality-bar`, `readiness-review` or `error-analysis`.
 - The script refuses to render while `decision.json` has problems and lists them. Fix every one and run it again. Never hand-write the page instead.
-- **Styling order:** an installed brand-system pack (a skill folder named `<something>-brand` with `brand.json` and `css/brand.css` or `tokens.json`: ask "Use the <Brand> style?"); if none, ask **once** whether they can upload one (`--brand` takes a zip); otherwise a style given now (`style.json`: `primary`, `accent`, `text`, `bg`, `font`, `heading_font`, `logo`, `google_fonts`); otherwise the default. With a brand, offer the call colours (green ship, blue ship limited, amber hold, red stop) as the alternative: `--verdict-colours semantic`.
+- **Styling order:** an installed brand-system pack (a skill folder named `<something>-brand` with `brand.json` and `css/brand.css` or `tokens.json`; there can be several: if the user named a brand, use it, otherwise show every installed brand as a choice, clickable when the app allows it, the user's default first, as in `references/brands.md`); if none, ask **once** whether they can upload one (`--brand` takes a zip); otherwise a style given now (`style.json`: `primary`, `accent`, `text`, `bg`, `font`, `heading_font`, `logo`, `google_fonts`); otherwise the default. With a brand, offer the call colours (green ship, blue ship limited, amber hold, red stop) as the alternative: `--verdict-colours semantic`.
 - Read the script's `theme note` lines and mention colour swaps in one line. Read its `sharing note` lines for the sharing check.
 - **PDF:** `--pdf` saves an A4 PDF with a headless Chrome, Chromium or Edge. If none is found, say so: the page has a **Save as PDF** button.
 
@@ -139,6 +139,7 @@ python scripts/render.py decision.json --style style.json             # style gi
 - `references/evidence.md`: strength scale 0-4
 - `references/review.md`: flip facts and loop rules
 - `references/document.md`: page fields and how to write them
+- `references/brands.md`: finding the installed brand packs, the user's default, and how to offer the choice
 - `references/sharing.md`: what not to put on a shared page without asking
 - `scripts/import_results.py`: eval export (CSV, JSON, JSONL) to pass rates per score
 - `scripts/sample_traces.py` (pick conversations), `scripts/review_sheet.py` (expert's review page), `scripts/analyse.py` (counts, saturation, findings to bar)
