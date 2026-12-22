@@ -5,10 +5,12 @@ Order (D8): a brand-system pack if given -> a style given on the spot -> the bui
 Every source ends up as the same small set of CSS variables, so render.py never cares where they came from.
 Colours that would be hard to read are replaced by safe ones, and the reason is recorded in theme["notes"].
 """
+import argparse
 import base64
 import json
 import os
 import re
+import sys
 import tempfile
 import urllib.parse
 import zipfile
@@ -361,3 +363,25 @@ def resolve(brand=None, style=None, base_dir="."):
     if style:
         return from_style(style, base_dir)
     return default()
+
+
+def main(argv=None):
+    """List the installed brand packs, so the user can choose: name, version and the folder to pass to --brand."""
+    ap = argparse.ArgumentParser(description="List the brand-system packs in one or more skills folders")
+    ap.add_argument("folders", nargs="+", help="a folder that holds skills, or a pack itself")
+    packs = find_brand_packs(ap.parse_args(argv).folders)
+    for folder in packs:
+        try:
+            with open(os.path.join(folder, "brand.json"), encoding="utf-8") as fh:
+                brand = json.load(fh).get("brand") or {}
+        except (ValueError, AttributeError) as e:
+            print(f"skipped {folder}: brand.json can't be read ({e})", file=sys.stderr)
+            continue
+        name = brand.get("name") or os.path.basename(os.path.normpath(folder))
+        print("\t".join([name, f"v{brand['version']}" if brand.get("version") else "no version", folder]))
+    if not packs:
+        print("no brand packs found")
+
+
+if __name__ == "__main__":
+    main()

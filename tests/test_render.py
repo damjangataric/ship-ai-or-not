@@ -197,6 +197,27 @@ class ThemeTests(unittest.TestCase):
             self.assertEqual(th["vars"]["primary"], "#3B2A20")
             self.assertTrue(th["logo"].startswith("data:image/svg+xml;base64,"))
 
+    def test_lists_several_brand_packs(self):
+        import contextlib
+        import io
+        with tempfile.TemporaryDirectory() as tmp:
+            for slug, name in (("hive-brand", "Hive"), ("acme-brand", "ACME Coffee Co.")):
+                os.makedirs(os.path.join(tmp, slug, "css"))
+                with open(os.path.join(tmp, slug, "brand.json"), "w") as fh:
+                    json.dump({"brand": {"name": name, "version": "1.2.0"}}, fh)
+                open(os.path.join(tmp, slug, "css", "brand.css"), "w").close()
+            os.makedirs(os.path.join(tmp, "not-a-brand"))
+            os.makedirs(os.path.join(tmp, "broken-brand", "css"))
+            for f in ("brand.json", os.path.join("css", "brand.css")):
+                open(os.path.join(tmp, "broken-brand", f), "w").close()
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                T.main([tmp])
+            rows = [line.split("\t") for line in out.getvalue().splitlines()]
+            self.assertEqual([r[:2] for r in rows], [["ACME Coffee Co.", "v1.2.0"], ["Hive", "v1.2.0"]])
+            self.assertTrue(all(os.path.isdir(r[2]) for r in rows))
+            self.assertIn("broken-brand", err.getvalue())
+
     def test_bundled_fonts_only_when_used(self):
         faces = T.font_faces(T.default())
         self.assertIn('font-family:"Piazzolla"', faces)
