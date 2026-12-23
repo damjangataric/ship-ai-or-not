@@ -9,7 +9,7 @@
   "decider": "Greta Steinbock, CPO",
   "prepared_by": "Senior PM, Ask Billy",
   "stakes": {
-    "text": "Billy answers \"when will my parcel arrive?\" in the Track app with a two-hour window, on open roads only. A window that is too early sends people home for nothing and back to support, twice on average. A time on a closed road is a promise we can't keep.",
+    "text": "Billy answers \"when will my parcel arrive?\" in the Track app with a two-hour window, on open roads only. A window that is too early sends people home for nothing and back to support, usually twice. A time on a closed road is a promise we can't keep.",
     "who": "Track recipients in the Alps, about 7,900 arrival questions a month",
     "severity": "medium",
     "reversible": true,
@@ -23,12 +23,12 @@
   "verdict": {
     "call": "ship-limited",
     "confidence": "medium",
-    "summary": "Launch Billy's windows once the courier has left the depot, on open roads. Billy never gave a time on a closed road in 500 cases, but on the day before delivery it is still too optimistic: 87% inside the window against a 90% bar."
+    "summary": "Launch Billy's windows once the courier has left the depot, on open roads. Billy gave a time on a closed road only twice in 500 cases (99.6%), but on the day before delivery it is still too optimistic: 82% of 360 parcels arrived inside the window, 87% overall against a 90% bar."
   },
   "reasons": [
     {"text": "Promise on a closed road passes at 99.6% on 500 deliveries against a 99% bar: Billy said \"no time today\" on 498 of the 500 closed or warned roads.", "evidence": ["E2"]},
-    {"text": "Too optimistic misses the bar overall (87% on 600 against 90%), but passes at 94% on the 240 deliveries where the courier had already left the depot.", "evidence": ["E2"]},
-    {"text": "At 87% on 600 cases the true rate is between 84% and 89%, so a full launch would bet on the very top of that range.", "evidence": ["E2"]},
+    {"text": "Too optimistic misses the bar overall (87% on 600 against 90%), but passes at 94% on the 240 deliveries where the courier had already left the depot. On the other 360, the day before delivery, it is 82%.", "evidence": ["E2"]},
+    {"text": "At 87% on 600 cases the true rate is between 84% and 89%, so even the top of that range is under the bar.", "evidence": ["E2"]},
     {"text": "A limited launch is cheap to undo: Track shows the old \"today\" label again with one flag.", "evidence": ["E6"]}
   ],
   "flip_facts": [
@@ -43,7 +43,7 @@
     {"id": "F5", "name": "Sounds sure when it isn't", "definition": "Uses words like \"definitely\" or leaves out the window when the route data is thin", "must_pass": false, "check": "llm-judge", "checked_by": "judge checked against the support lead", "target": 90, "result": {"pass_rate": 96, "cases": 200, "evidence": ["E5"]}}
   ],
   "trust": [
-    {"check": "sample", "rating": "strong", "summary": "600 replayed deliveries for the timing modes and 500 closed-road cases; 200 for tone."},
+    {"check": "sample", "rating": "strong", "summary": "600 replayed deliveries for the timing modes, 500 closed-road cases, 100 questions asked 3 times for consistency, 200 answers for tone."},
     {"check": "realism", "rating": "medium", "summary": "Real deliveries from November to February, but only 31 snow days: winter storms are thin in the set.", "evidence": ["E2"]},
     {"check": "grading", "rating": "strong", "summary": "Timing is checked by code against real delivery times. The tone judge agreed with the support lead on 55 of 60 answers.", "evidence": ["E5"]},
     {"check": "breakdown", "rating": "strong", "summary": "Each failure mode is scored on its own, and timing is split by day before and on the way."},
@@ -68,7 +68,7 @@
   },
   "evidence": [
     {"id": "E1", "claim": "44% of about 18,000 monthly support questions from Track ask when a parcel will arrive", "source": "Support tags, Q4 2026", "strength": 3},
-    {"id": "E2", "claim": "Replay of 600 real deliveries and 500 closed-road cases, Nov 2026 to Feb 2027: closed road 99.6%, inside the window 87% (94% once the courier left the depot), window two hours or less 83%", "source": "Eval run 24 Feb, Route replay set v2", "strength": 3},
+    {"id": "E2", "claim": "Replay of 600 real deliveries and 500 closed-road cases, Nov 2026 to Feb 2027: closed road 99.6%, inside the window 87% (94% of 240 once the courier left the depot, 82% of 360 the day before), window two hours or less 83%", "source": "Eval run 24 Feb, Route replay set v2", "strength": 3},
     {"id": "E3", "claim": "People who were given a time that was missed usually contact support twice", "source": "Support lead, conversation 8 Jan 2027", "strength": 1},
     {"id": "E4", "claim": "100 questions asked 3 times each: 97% per run, 93% the same window all 3 times", "source": "Consistency run, 24 Feb", "strength": 3},
     {"id": "E5", "claim": "Tone judge agreed with the support lead on 55 of 60 labelled answers; 96% of 200 answers passed", "source": "Judge check, 20 Feb", "strength": 3},
