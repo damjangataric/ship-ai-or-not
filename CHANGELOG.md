@@ -9,7 +9,15 @@ All notable changes to ship-ai-or-not. The format follows [Keep a Changelog](htt
 - Findings page: failure modes ranked by severity and count, how often each turned up (with a 95% range and the random-sample count), how bad it is, real examples with what the customer asked, an optional suggested bar, and how the conversations were picked and read.
 - Versions in file names: the page, PDF and saved state download as `<feature>-<kind>-v1.html`, `.pdf` and `.json` (kind: quality-bar, readiness-review or error-analysis). The number goes up only when something changed and shows on the page. Review sheets and saved labels carry the date and time. `-o` with a file name still writes an exact name.
 - Several brand packs side by side: every installed brand is shown as a choice, with your default first, and naming a brand skips the question. The default comes from your Claude instructions or the project's instructions (`references/brands.md`).
+- Every version comes with its PDF. The Claude app blocks printing and downloads inside previews, so the page hides its Save as PDF button there and the PDF comes as its own file. `--no-pdf` leaves it out.
 - `references/error-analysis.md`, glossary terms, a sharing row for quoted conversations, an error analysis example, three eval cases.
+
+### Changed
+- The page follows the look of the other skills. With a brand pack it is about 60% light background, 30% the brand's main colour and its pale tint and up to 10% accent: the call in the accent on the main colour, and results, trust ratings and evidence in the brand's own shades (`--verdict-colours semantic` keeps green, amber and red). The recommended option stands out without colour, the details line always stays in one row, the appendix sits on its own band under a single thin line, and the footer note splits into two even rows. Print is white.
+- The samples and the README image follow Ask Billy at Vertigoat, the made-up company the other skills use, in Vertigoat's brand: a quality bar and a readiness review (ship limited). The review is also there in the default look (`docs/default-look.html`).
+
+### Fixed
+- The "How it's checked" column of the quality bar table broke the row lines.
 
 ## [0.1.0] - unreleased
 

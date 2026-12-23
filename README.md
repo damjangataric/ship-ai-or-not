@@ -4,9 +4,9 @@
 
 **Turn eval results into a ship call for your AI feature.** A Claude skill for product leaders: it sets the quality bar before results exist, checks whether the eval results can be trusted, and ends in a decision page anyone can read in 30 seconds.
 
-[![The top of a sample readiness review: verdict "Ship limited, with guard rails", the reasons with evidence chips, and what would change the call](docs/images/review-sample.png)](https://damjangataric.github.io/ship-ai-or-not/)
+[![The top of a sample readiness review in Vertigoat's night blue and orange: verdict "Ship limited, with guard rails", each failure mode against its bar, the reasons with evidence chips, and what would change the call](docs/images/review-sample.png)](https://damjangataric.github.io/ship-ai-or-not/)
 
-*A made-up support assistant. [Open the full sample review](https://damjangataric.github.io/ship-ai-or-not/), [a sample quality bar](https://damjangataric.github.io/ship-ai-or-not/bar.html), [a sample error analysis](https://damjangataric.github.io/ship-ai-or-not/analysis.html), or [the expert's review sheet](https://damjangataric.github.io/ship-ai-or-not/review-sheet.html).*
+*A sample readiness review for Ask Billy, the AI assistant that tells people when their parcel will arrive at Vertigoat, a made-up company that gets parcels to places vans give up on, in Vertigoat's own brand. [Open the full sample review](https://damjangataric.github.io/ship-ai-or-not/), [the same page in the default look](https://damjangataric.github.io/ship-ai-or-not/default-look.html), which is what you get without a brand pack, [Ask Billy's quality bar](https://damjangataric.github.io/ship-ai-or-not/bar.html), [a sample error analysis](https://damjangataric.github.io/ship-ai-or-not/analysis.html), or [the expert's review sheet](https://damjangataric.github.io/ship-ai-or-not/review-sheet.html).*
 
 Created by [Damjan Gataric](https://github.com/damjangataric). For CPOs, Heads of Product, and Principal and Senior PMs who sign off on AI features. The companion to [build-or-not](https://github.com/damjangataric/build-or-not), which decides whether to build something at all.
 
@@ -59,7 +59,9 @@ It reads results pasted, as CSV or JSON, or from Jira, Confluence and eval platf
 ## What you get
 
 - `decision.json`: the working file Claude keeps up to date. A bar becomes a review later in the same file.
-- `<feature>-<kind>-v1.html`, for example `support-assistant-readiness-review-v1.html`: the page. The call and a strip with each failure mode against its bar sit at the top, so the answer reads without scrolling; trust checks, how it runs and next steps follow, and the evidence sits in an appendix. Share the file or print it to PDF. In your brand if you have a [brand-system](https://github.com/damjangataric/brand-system) pack.
+- `<feature>-<kind>-v1.html`, for example `ask-billy-arrival-times-readiness-review-v1.html`: the page. The call and a strip with each failure mode against its bar sit at the top, so the answer reads without scrolling; trust checks, how it runs and next steps follow, and the evidence sits in an appendix. Share the file. In your brand if you have a [brand-system](https://github.com/damjangataric/brand-system) pack.
+
+- `<feature>-<kind>-v1.pdf`: the same page as an A4 PDF, with every version. The Claude app blocks printing inside previews, so the PDF comes as its own file.
 
 The page comes with a matching `.json`, the saved state behind it. The number in the names goes up each time something changed, and the page shows it, so the highest number in your downloads is the latest. Review sheets and saved labels carry the date and time instead.
 

@@ -13,7 +13,7 @@
 /* ship-ai-or-not decision page (built on build-or-not's page). Polished with the Hallmark floor rules (genre editorial, posture restrained).
    It is a document, not a landing page: the verdict leads, evidence is one click away, one boxed level, colour only where it means something.
    Theme variables (--bg, --surface, --border, --text, --muted, --primary, --accent, --accent-ink, --on-accent, --font-body, --font-heading, --radius) come from theme.py.
-   --accent is the brand colour as a fill (badges, rules, marks); --accent-ink is the version that is safe as text; --on-accent is text on an accent fill.
+   --accent is the brand colour as a fill (badges, rules, marks); --accent-ink is the version that is safe as text; --on-accent is text on an accent fill. Brand themes add --tint, --on-primary and --badge-ink (the call on the primary-coloured badge), --shade and --on-shade.
    The tokens below are fixed meanings and are not themed: green go, blue test, amber wait, red stop, and the evidence scale. */
 :root {
   --go: #146C43; --go-bg: #E8F4EE;
@@ -22,6 +22,7 @@
   --stop: #A61B1B; --stop-bg: #FBEAEA;
   --s0: #5F6673; --s1: #9A5512; --s2: #7A6510; --s3: #2D7353; --s4: #13633D;
   --on-strong: #FBFBF9;
+  --line: var(--border);
   --track: color-mix(in srgb, var(--text) 12%, transparent);
   --shadow: 0 1px 2px color-mix(in srgb, var(--text) 5%, transparent), 0 8px 24px color-mix(in srgb, var(--text) 6%, transparent);
   --focus: var(--accent-ink);
@@ -58,13 +59,17 @@ a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-r
 .pdf-btn { margin-left: auto; font: 600 var(--text-sm)/1 var(--font-body); color: var(--primary); background: transparent; border: 1px solid var(--border); border-radius: 999px; padding: var(--space-xs) var(--space-md); cursor: pointer; transition: background-color .15s ease, border-color .15s ease; }
 .pdf-btn:hover { background: var(--surface); border-color: var(--primary); }
 .pdf-btn:active { opacity: .8; }
+/* inside a preview the button could not do anything, so it is left out; the PDF comes as its own file */
+.framed .pdf-btn { display: none; }
 .pdf-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; transition: none; }
 .logo { display: block; height: 28px; width: auto; max-width: 180px; }
-.docline { display: flex; flex-wrap: wrap; row-gap: var(--space-xs); margin: 0 0 var(--space-lg); padding: var(--space-sm) 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); font-size: var(--text-sm); }
-.docline > div { padding: 0 var(--space-md); border-left: 1px solid var(--border); }
+.docline { display: flex; margin: 0 0 var(--space-lg); padding: var(--space-sm) 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); font-size: var(--text-sm); }
+.docline > div { flex: 0 1 auto; min-width: 0; padding: 0 var(--space-md); border-left: 1px solid var(--border); overflow-wrap: anywhere; }
+.docline > div:last-child { padding-right: 0; }
+.docline > .short { flex: none; }
 .docline > div:first-child { padding-left: 0; border-left: 0; }
 .docline dt { color: var(--muted); }
-.docline dd { margin: 0; font-weight: 600; color: var(--text); }
+.docline dd { margin: 0; font-weight: 600; color: var(--text); text-wrap: balance; }
 
 /* verdict */
 .verdict { display: grid; grid-template-columns: 200px minmax(0, 1fr); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--vc); background: var(--vbg); margin-bottom: var(--space-md); }
@@ -75,7 +80,7 @@ a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-r
 .v-bar { --vc: var(--primary); --vbg: var(--surface); }
 .v-badge { background: var(--vc); color: var(--on-strong); padding: var(--space-lg); display: flex; flex-direction: column; justify-content: center; gap: var(--space-2xs); }
 .v-label { font-family: var(--font-heading); font-size: var(--text-verdict); font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; }
-.v-sub { font-size: var(--text-sm); }
+.v-sub { font-size: var(--text-sm); text-wrap: balance; }
 .v-body { padding: var(--space-lg); }
 .v-summary { font-size: var(--text-lead); line-height: 1.5; color: var(--text); margin-bottom: var(--space-md); }
 .v-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm) var(--space-xl); }
@@ -83,7 +88,7 @@ a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-r
 .conf i { width: 20px; height: 8px; border-radius: 2px; background: var(--track); }
 .conf i.on { background: var(--vc); }
 .conf b { font-weight: 600; margin-left: var(--space-xs); }
-.people { display: flex; flex-wrap: wrap; gap: var(--space-lg); margin: 0; font-size: var(--text-sm); color: var(--text); }
+.people { display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-lg); margin: 0; font-size: var(--text-sm); color: var(--text); }
 .people dt { color: var(--muted); }
 .people dd { margin: 0; font-weight: 600; }
 
@@ -104,7 +109,7 @@ a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-r
 .flip li { margin-bottom: var(--space-md); padding-bottom: var(--space-md); border-bottom: 1px solid var(--border); }
 .flip li:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
 .flip strong { font-weight: 600; display: block; }
-.flip-to, .how { display: block; font-size: var(--text-sm); color: var(--muted); }
+.flip-to, .flip .how { display: block; font-size: var(--text-sm); color: var(--muted); }
 
 section { margin-top: var(--space-xl); padding-top: var(--space-lg); border-top: 1px solid var(--border); }
 section > h2 { margin-bottom: var(--space-xs); }
@@ -119,12 +124,18 @@ section > h2 + :not(.kicker) { margin-top: var(--space-md); }
 /* brand themes: the brand accent as a fill, since many brand accents are too light to be text */
 .brand h1 { padding-bottom: var(--space-md); border-bottom: 4px solid var(--accent); }
 .brand section > h2::before, .brand h2.label::before { content: ""; display: inline-block; width: 0.5em; height: 0.5em; margin-right: 0.45em; background: var(--accent); border-radius: 2px; vertical-align: 0.08em; }
-.brand .alts li.chosen { border-top-color: var(--accent); }
-.brand .chosen .opt-key { color: var(--primary); }
-/* verdict in brand colours instead of the green/blue/amber/red call colours */
-.verdict.in-brand { --vc: var(--accent); --vbg: color-mix(in srgb, var(--accent) 12%, var(--bg)); }
-.verdict.in-brand .v-badge { color: var(--on-accent); }
-.verdict.in-brand { border-color: color-mix(in srgb, var(--accent) 60%, var(--border)); }
+/* verdict in brand colours instead of the green/blue/amber/red call colours: the call in the accent on the primary */
+.verdict.in-brand { --vc: var(--accent); --vbg: var(--tint); border: 0; }
+.verdict.in-brand .v-badge { background: var(--primary); color: var(--on-primary); }
+.verdict.in-brand .v-label { color: var(--badge-ink); }
+.verdict.in-brand .conf i.on { background: var(--primary); }
+/* balance: about 60% light background, 30% the primary and its tint, 10% accent */
+body.brand { background: var(--tint); }
+.brand .card.flip, .brand .sc-trust, .brand .part-appendix { background: var(--tint); }
+/* on a tint the quiet text, lines and empty meter steps need more contrast than on the page background */
+.brand .verdict.in-brand, .brand .card.flip, .brand .sc-trust, .brand .part-appendix, .brand .alts .chosen { --muted: var(--muted-on-tint); --border: var(--line-on-tint); --track: color-mix(in srgb, var(--text) 22%, transparent); }
+.brand .part-appendix { border-top-color: var(--tint); }
+.brand .verdict.in-brand a, .brand .sc-trust a, .brand .sc-go, .brand .part-appendix a:not(.chip), .brand .part-appendix .open-word { color: var(--primary); }
 
 /* evidence chips and meters */
 .chips { display: inline-flex; flex-wrap: wrap; gap: var(--space-2xs); vertical-align: middle; }
@@ -161,18 +172,20 @@ tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
 .r-medium { color: var(--wait); background: var(--wait-bg); }
 .r-high { color: var(--stop); background: var(--stop-bg); }
 .metrics .num { font-weight: 600; }
-.evidence .eid { font-weight: 600; color: var(--muted); width: 40px; }
+.evidence .eid { font-weight: 600; color: var(--primary); width: 40px; }
 .evidence .src { color: var(--muted); font-size: 14px; width: 28%; }
 .evidence tr:target { background: var(--surface); }
 
-/* options: parallel items on one hairline grid instead of boxes */
-.alts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--space-lg) var(--space-xl); }
-.alts li { display: grid; grid-template-columns: var(--space-xl) minmax(0, 1fr); align-items: start; border-top: 1px solid var(--border); padding-top: var(--space-sm); scroll-margin-top: var(--space-lg); }
-.alts li.chosen { border-top: 2px solid var(--primary); }
-.alts li:target { background: var(--surface); box-shadow: 0 0 0 var(--space-xs) var(--surface); }
+/* options: equal cards. The recommended one differs in three ways that do not need colour: a thick border, a fill and a solid label */
+.alts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--space-md); }
+.alts li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: var(--space-sm); align-items: start; border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-md); scroll-margin-top: var(--space-lg); }
+.alts li.chosen { border: 2px solid var(--primary); padding: calc(var(--space-md) - 1px); background: var(--tint, color-mix(in srgb, var(--primary) 7%, var(--bg))); }
+.alts li:target { box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent); }
 /* Option letters: set in the heading face so "option B" in the text has something clear to point at */
-.opt-key { font-family: var(--font-heading); font-weight: 600; font-size: var(--text-verdict); line-height: 1; color: var(--muted); font-variant-numeric: lining-nums; }
+.opt-key { display: grid; place-items: center; height: 1.6rem; font-family: var(--font-heading); font-weight: 600; font-size: var(--text-h2); line-height: 1; color: var(--muted); font-variant-numeric: lining-nums; }
 .chosen .opt-key { color: var(--primary); }
+.chosen .alt-h .tag:first-of-type { margin: 4px 0 2px; padding: 3px 10px; border-radius: 999px; background: var(--primary); color: var(--on-primary, var(--bg)); }
+.alts .chosen p { color: var(--text); }
 a.optref { font-weight: 600; white-space: nowrap; }
 .alts p { margin: var(--space-2xs) 0 0; color: var(--muted); font-size: 14px; }
 .alt-h { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
@@ -203,7 +216,20 @@ footer p { margin: 0; }
   .risks th, .risks td { border: 0; padding: 0; width: auto !important; }
   .risks .rsum, .risks .rev { grid-column: 1 / -1; }
   footer { flex-direction: column; }
+  footer p:not(.made) br { display: none; }
 }
+
+/* parts: named blocks of the page on their own band (today the evidence appendix). Tints never use the red,
+   amber and green that mean results and evidence. One thin line above it, no second rule. */
+.part { margin: var(--space-2xl) calc(-1 * var(--space-xl)) 0; padding: var(--space-xl); background: var(--part-bg, transparent); scroll-margin-top: var(--space-md); }
+.part-appendix { --part-bg: var(--surface); border-top: 1px solid var(--border); }
+.part-h { margin: 0 0 var(--space-md); font-family: var(--font-heading); font-size: var(--text-h2); font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; color: var(--primary); }
+.part > section:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }
+.part .sc { background: var(--bg); }
+.part-appendix > section > details > summary h2 { display: none; }
+.brand .part-h::before { content: ""; display: block; width: 48px; height: 4px; margin-bottom: var(--space-sm); background: var(--accent); border-radius: 2px; }
+.page > footer { margin-top: var(--space-xl); }
+@media (max-width: 720px) { .part { margin-left: calc(-1 * var(--space-md)); margin-right: calc(-1 * var(--space-md)); padding: var(--space-lg) var(--space-md); } }
 
 /* quality bar table: one row per failure mode, the result drawn against its bar */
 .bar th[scope=row] { width: 30%; font-weight: 400; }
@@ -321,33 +347,75 @@ details[open] .open-word::before { content: "Hide"; }
   .found td.sev::before { display: none; }
 }
 
+/* labels in the brand's own colours: pale shade, middle shade and accent say how much attention something needs,
+   and darker evidence tags are stronger. The words always say it too. --verdict-colours semantic keeps green, amber and red. */
+.own-marks .t-strong { color: var(--text); background: var(--tint); }
+.own-marks .t-medium { color: var(--on-shade); background: var(--shade); }
+.own-marks .t-weak { color: var(--on-accent); background: var(--accent); }
+.own-marks .t-unknown { color: var(--text); background: var(--bg); border: 0; box-shadow: inset 0 0 0 1px var(--shade); }
+.own-marks .met .dot { fill: var(--primary); } .own-marks .met .ci { stroke: var(--primary); }
+.own-marks .missed .dot { fill: var(--accent); } .own-marks .missed .ci { stroke: var(--accent); }
+.own-marks .res .tick { stroke: var(--text); }
+.own-marks .res-note.bad { color: var(--text); font-weight: 600; }
+.own-marks .sc-met .sc-state { color: var(--primary); } .own-marks .sc-met .sc-state::before { background: var(--primary); }
+.own-marks .sc-missed .sc-state { color: var(--text); } .own-marks .sc-missed .sc-state::before { background: var(--accent); }
+.own-marks .sc-missed { border-color: var(--accent); }
+.own-marks .found .fill { fill: var(--shade); }
+.own-marks .chip.s4 { color: var(--on-primary); background: var(--primary); }
+.own-marks .chip.s3 { color: var(--on-shade); background: var(--shade); }
+.own-marks .chip.s2 { color: var(--text); background: var(--tint); box-shadow: inset 0 0 0 1px var(--shade); }
+.own-marks .chip.s1 { color: var(--text); background: var(--bg); box-shadow: inset 0 0 0 1px var(--shade); }
+.own-marks .chip.s0 { color: var(--muted); background: var(--bg); box-shadow: none; outline: 1px dashed var(--muted); outline-offset: -1px; }
+.own-marks .meter i.on { background: var(--primary); }
+.own-marks .warn { color: var(--text); background: var(--bg); border: 2px solid var(--accent); }
+.own-marks .warn b { color: var(--primary); }
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 @media print {
   @page { size: A4; margin: 14mm 14mm 16mm; }
-  body { background: var(--bg); font-size: 10.5pt; }
-  .page { max-width: none; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
-  .pdf-btn, .open-word { display: none; }
+  /* Paper is white, whatever the screen background: tinted pages print as a grey slab. Separation comes from hairlines. */
+  :root { --bg: #FFFFFF; }
+  html, body, .page { background: #FFFFFF; }
+  body.brand { background: #FFFFFF; }
+  body { font-size: 10.5pt; }
+  .card, .card.flip, .brand .card.flip { background: #FFFFFF; border: 1px solid var(--line); }
+  section .card { border: 0; }
+  .sc, .sc-trust, .brand .sc-trust { background: #FFFFFF; border: 1px solid var(--line); }
+  .page { max-width: none; margin: 0; padding: 0; border: 0; box-shadow: none; border-radius: 0; }
+  .docline > div { padding-inline: 10px; }
+  .docline > div:first-child { padding-left: 0; }
+  .docline > div:last-child { padding-right: 0; }
+  .pdf-btn, .open-word, .partnav { display: none; }
   details::details-content { content-visibility: visible; display: contents; }
-  .appendix { break-before: page; }
-  .sc { break-inside: avoid; }
-  .verdict, .card, .warn, tr, .alts li, .flip li { break-inside: avoid; }
+  .part { margin: var(--space-lg) 0 0; padding: var(--space-lg); }
+  .part-appendix, .brand .part-appendix { break-before: page; background: #FFFFFF; }
+  .sc, .sc-trust { break-inside: avoid; }
+  /* Keep small blocks whole, but let the long top cards break so page 1 is not left half empty. */
+  .verdict, .warn, tr, .alts li, .flip li, .reasons li, .sp, .card.flip { break-inside: avoid; }
   .grid2 { display: block; }
   .grid2 > .card { margin-bottom: var(--space-md); }
   section .grid2 > .card { margin-bottom: var(--space-lg); }
-  h2, h3 { break-after: avoid; }
+  /* headings, their notes and column titles stay with what follows; a value stays with its label */
+  h2, h3, .kicker, thead { break-after: avoid; }
+  .kicker, .facts > div, .part-appendix ul { break-inside: avoid; }
+  .cite { break-before: avoid; }
+  /* the footer never starts a page alone */
+  footer { break-before: avoid; break-inside: avoid; margin-top: var(--space-md); }
+  .evidence td { padding-block: 6px; }
   section { margin-top: var(--space-lg); padding-top: var(--space-sm); }
   a { color: inherit; text-decoration: none; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 </style>
+<script>if (window.self !== window.top) document.documentElement.classList.add("framed"); // a preview inside an app: printing is blocked there</script>
 </head>
 <body>
 <main class="page">
 
 <header class="top">
   <div class="brandline"><button type="button" class="pdf-btn" onclick="window.print()" title="Opens the print dialog: choose Save as PDF">Save as PDF</button></div>
-  <dl class="docline"><div><dt>AI feature</dt><dd>Support answer assistant</dd></div><div><dt>Stage</dt><dd>Error analysis</dd></div><div><dt>Status</dt><dd>Draft</dd></div><div><dt>Date</dt><dd>21 Dec 2026</dd></div></dl>
+  <dl class="docline"><div><dt>AI feature</dt><dd>Support answer assistant</dd></div><div class="short"><dt>Stage</dt><dd>Error analysis</dd></div><div class="short"><dt>Status</dt><dd>Draft</dd></div><div class="short"><dt>Date</dt><dd>21 Dec 2026</dd></div></dl>
   <h1>What is going wrong in the support assistant&#x27;s answers?</h1>
 </header>
 <div class="verdict v-bar v-analysis">
@@ -394,8 +462,8 @@ details[open] .open-word::before { content: "Hide"; }
   <td class="sev" data-label="How bad"><span class="pill r-low">Low</span></td>
   <td class="exs" data-label="Example"><blockquote class="ex"><p class="asked">Customer: What&#x27;s your warranty on the rain jacket?</p><p>All products come with a 2-year warranty covering manufacturing faults.</p><cite>tr-0092</cite></blockquote></td>
   <td class="tgt" data-label="Suggested bar"><span class="target">95%</span><span class=how-checked>Code check</span></td>
-</tr></tbody></table></div></section><section id="method"><h2>How we looked</h2><dl class="facts ops"><div><dt>What was read</dt><dd>Conversation export, 1 to 15 Dec (240 conversations)</dd></div><div><dt>How it was picked</dt><dd>80 conversations: 40 flagged (thumbs down, hand-over, long), 40 at random</dd></div><div><dt>Read and marked by</dt><dd>Support quality lead</dd></div><div><dt>Result</dt><dd>79 conversations, 30 failed, 1 skipped</dd></div></dl><p class="lead sat">The last new failure mode turned up at conversation 29 of 79. The 50 read after it found nothing new, so the list is likely complete for this kind of traffic.</p><p class="cite">Evidence <span class="chips"><a class="chip s3" href="#ev-E2" title="Data: Support quality lead read and marked 80 sampled conversations from 1 to 15 Dec; 30 failed">E2</a></span></p></section><section id="gaps"><h2>What we don&#x27;t know yet</h2><ul class='plain'><li>How often each problem happens outside the flagged half of the sample</li><li>Whether the 60-day answers come from the article or from the model</li></ul></section><section id="evidence" class="appendix"><details><summary><h2>Appendix: evidence</h2><span class="sum-note">3 evidence items and 1 assumption. <span class="open-word"></span></span></summary><p class="kicker">Strength: assumption (no source), opinion, anecdote (a few cases), data (measured at scale), tested (measured on the shipped version or in production).</p><div class="tablewrap"><table class="evidence"><thead><tr><th scope="col">#</th><th scope="col">What we know</th><th scope="col">Source</th><th scope="col">Strength</th></tr></thead><tbody><tr id="ev-E1"><td class="eid">E1</td><td class="claim">The help centre chat handles about 4,000 conversations a week</td><td class="src">Support dashboard, Nov 2026</td><td class="str"><span class="meter s3" role="img" aria-label="Evidence: Data"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><b>Data</b></span></td></tr><tr id="ev-E2"><td class="eid">E2</td><td class="claim">Support quality lead read and marked 80 sampled conversations from 1 to 15 Dec; 30 failed</td><td class="src">labels.json, 21 Dec</td><td class="str"><span class="meter s3" role="img" aria-label="Evidence: Data"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><b>Data</b></span></td></tr><tr id="ev-E3"><td class="eid">E3</td><td class="claim">The returns article in the knowledge base still states a 60-day window</td><td class="src">Knowledge base check, 21 Dec</td><td class="str"><span class="meter s3" role="img" aria-label="Evidence: Data"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><b>Data</b></span></td></tr></tbody></table></div><h3>Assumptions</h3><ul class='plain'><li>The 1 to 15 Dec conversations look like January&#x27;s <span class=who>(Product lead)</span></li></ul></details></section>
-<footer><p>Error analysis and binary pass/fail per failure mode (Husain, Shankar), judge validation, pass^k for consistency (Anthropic),<br>95% Wilson ranges, evidence strength (Gilad&#x27;s confidence meter).</p><p class="made">Made with ship-ai-or-not<br>by Damjan Gataric</p></footer>
+</tr></tbody></table></div></section><section id="method"><h2>How we looked</h2><dl class="facts ops"><div><dt>What was read</dt><dd>Conversation export, 1 to 15 Dec (240 conversations)</dd></div><div><dt>How it was picked</dt><dd>80 conversations: 40 flagged (thumbs down, hand-over, long), 40 at random</dd></div><div><dt>Read and marked by</dt><dd>Support quality lead</dd></div><div><dt>Result</dt><dd>79 conversations, 30 failed, 1 skipped</dd></div></dl><p class="lead sat">The last new failure mode turned up at conversation 29 of 79. The 50 read after it found nothing new, so the list is likely complete for this kind of traffic.</p><p class="cite">Evidence <span class="chips"><a class="chip s3" href="#ev-E2" title="Data: Support quality lead read and marked 80 sampled conversations from 1 to 15 Dec; 30 failed">E2</a></span></p></section><section id="gaps"><h2>What we don&#x27;t know yet</h2><ul class='plain'><li>How often each problem happens outside the flagged half of the sample</li><li>Whether the 60-day answers come from the article or from the model</li></ul></section><div class="part part-appendix" id="part-appendix"><p class="part-h">Appendix</p><section id="evidence" class="appendix"><details><summary><h2>Appendix: evidence</h2><span class="sum-note">3 evidence items and 1 assumption. <span class="open-word"></span></span></summary><p class="kicker">Strength: assumption (no source), opinion, anecdote (a few cases), data (measured at scale), tested (measured on the shipped version or in production).</p><div class="tablewrap"><table class="evidence"><thead><tr><th scope="col">#</th><th scope="col">What we know</th><th scope="col">Source</th><th scope="col">Strength</th></tr></thead><tbody><tr id="ev-E1"><td class="eid">E1</td><td class="claim">The help centre chat handles about 4,000 conversations a week</td><td class="src">Support dashboard, Nov 2026</td><td class="str"><span class="meter s3" role="img" aria-label="Evidence: Data"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><b>Data</b></span></td></tr><tr id="ev-E2"><td class="eid">E2</td><td class="claim">Support quality lead read and marked 80 sampled conversations from 1 to 15 Dec; 30 failed</td><td class="src">labels.json, 21 Dec</td><td class="str"><span class="meter s3" role="img" aria-label="Evidence: Data"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><b>Data</b></span></td></tr><tr id="ev-E3"><td class="eid">E3</td><td class="claim">The returns article in the knowledge base still states a 60-day window</td><td class="src">Knowledge base check, 21 Dec</td><td class="str"><span class="meter s3" role="img" aria-label="Evidence: Data"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><b>Data</b></span></td></tr></tbody></table></div><h3>Assumptions</h3><ul class='plain'><li>The 1 to 15 Dec conversations look like January&#x27;s <span class=who>(Product lead)</span></li></ul></details></section></div>
+<footer><p>Error analysis and binary pass/fail per failure mode (Husain, Shankar), judge validation, <br>pass^k for consistency (Anthropic), 95% Wilson ranges, evidence strength (Gilad&#x27;s confidence meter).</p><p class="made">Made with ship-ai-or-not<br>by Damjan Gataric</p></footer>
 </main>
 <script>
 (function () {
