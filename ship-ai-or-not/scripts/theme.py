@@ -7,6 +7,7 @@ Colours that would be hard to read are replaced by safe ones, and the reason is 
 """
 import argparse
 import base64
+import colorsys
 import json
 import os
 import re
@@ -99,13 +100,24 @@ def is_hex(v):
         return False
 
 
+def same_family(a, b):
+    """True when two colours are shades of one hue, such as navy and pale blue."""
+    (ha, _, sa), (hb, _, sb) = (colorsys.rgb_to_hls(*_rgb(c)) for c in (a, b))
+    return min(sa, sb) > .15 and min(abs(ha - hb), 1 - abs(ha - hb)) < 30 / 360
+
+
+def mix(a, b, share):
+    """`share` of colour a, the rest colour b."""
+    return "#" + "".join(f"{round((x * share + y * (1 - share)) * 255):02X}" for x, y in zip(_rgb(a), _rgb(b)))
+
+
 # ---------- sources ----------
 
-def read_brand_css(path):
-    """The :root variables of a brand-system css/brand.css file."""
+def read_brand_css(path, selector=":root"):
+    """The variables of a brand-system css/brand.css file: those in :root, or under another selector."""
     with open(path, encoding="utf-8") as fh:
         css = fh.read()
-    m = re.search(r":root\s*\{(.*?)\}", css, re.S)
+    m = re.search(re.escape(selector) + r"\s*\{(.*?)\}", css, re.S)
     out = {}
     for name, value in re.findall(r"(--[\w-]+)\s*:\s*([^;]+);", m.group(1) if m else ""):
         out[name] = value.strip()
@@ -222,10 +234,12 @@ def from_brand_pack(folder):
         folder = unpack_brand_zip(folder)
     theme = {"name": os.path.basename(os.path.normpath(folder)), "vars": dict(DEFAULT["vars"]), "logo": None,
              "notes": [], "brand": True, "font_links": []}
-    set_keys = set()
+    set_keys, colours, bright = set(), [], None
     css_path = os.path.join(folder, "css", "brand.css")
     if os.path.isfile(css_path):
         css = read_brand_css(css_path)
+        colours = [c for k, c in css.items() if k.startswith("--color-brand-") and is_hex(c)]
+        bright = read_brand_css(css_path, '[data-theme="dark"]').get("--color-accent")
         for ours, theirs in BRAND_MAP.items():
             for t in theirs:
                 if css.get(t):
@@ -239,6 +253,7 @@ def from_brand_pack(folder):
         except (OSError, ValueError) as err:
             tok = {}
             theme["notes"].append(f"could not read tokens.json: {err}")
+        colours = colours or [c for k, c in tok.items() if k.startswith("color.brand.") and is_hex(c)]
         for ours, theirs in TOKEN_MAP.items():
             if ours in set_keys:
                 continue
@@ -261,7 +276,7 @@ def from_brand_pack(folder):
         theme["vars"].pop("on-accent", None)
     families = {first_family(theme["vars"].get(k)) for k in ("font-body", "font-heading")}
     theme["font_links"] = google_font_links(meta, families)
-    return make_safe(theme)
+    return add_balance(make_safe(theme), colours, bright)
 
 
 def from_style(style, base_dir="."):
@@ -286,11 +301,49 @@ def from_style(style, base_dir="."):
             {first_family(theme["vars"].get(k)) for k in ("font-body", "font-heading")})
     if style.get("logo"):
         theme["logo"] = _data_uri(os.path.join(base_dir, style["logo"]))
-    return make_safe(theme)
+    return add_balance(make_safe(theme)) if theme["brand"] else make_safe(theme)
 
 
 def default():
     return {"name": "Default", "vars": dict(DEFAULT["vars"]), "logo": None, "notes": [], "brand": False, "font_links": []}
+
+
+def add_balance(theme, colours=(), bright=None):
+    """Colours for a 60-30-10 page: the light background, then a tint of the primary for bands, then the accent.
+
+    The tint is a pale brand colour in the primary's hue when the brand has one, else it is mixed from the primary.
+    `bright` is the accent of the brand's dark theme. Many brands darken their accent for text on light pages;
+    fills (rules, marks, bars) take the bright one and the darker one stays for links.
+    The verdict badge is the primary colour with the call in the accent; where that is hard to read, the call is light or dark.
+    """
+    v = theme["vars"]
+
+    def fits(c):
+        return contrast(v["bg"], c) >= 1.15 and contrast(v["text"], c) >= 7 and contrast(v["muted"], c) >= 4.5
+
+    pale = [c for c in colours if same_family(c, v["primary"])] + [mix(v["primary"], v["bg"], s) for s in (.12, .08)]
+    v["tint"] = next((c for c in pale if fits(c)), v["surface"])
+    # Quiet text and lines that sit on the tint: 7:1 for the text, and lines you can see
+    v["muted-on-tint"] = next((c for c in (mix(v["text"], v["muted"], s) for s in (0, .25, .5, .75)) if contrast(c, v["tint"]) >= 7), v["text"])
+    v["line-on-tint"] = next((c for c in (mix(ink, v["tint"], s) for ink in (v["primary"], v["text"]) for s in (.25, .35, .45)) if contrast(c, v["tint"]) >= 1.6), v["muted"])
+    if is_hex(bright or "") and same_family(bright, v["accent"]):
+        on = max((v["text"], v["bg"]), key=lambda c: contrast(c, bright))
+        if contrast(on, bright) >= 4.5:
+            v["accent"], v["on-accent"] = bright, on
+    v["on-primary"] = max((v["bg"], v["text"], "#FBFBF9", "#111111"), key=lambda c: contrast(c, v["primary"]))
+    v["badge-ink"] = v["accent"] if contrast(v["accent"], v["primary"]) >= 4.5 else v["on-primary"]
+
+    # A middle shade between the tint and the primary, for labels: the brand's own when it has one
+    # (never a shade of the accent, which marks what needs attention)
+    def ink(c):
+        return max((v["bg"], v["text"], "#FBFBF9", "#111111"), key=lambda t: contrast(t, c))
+
+    middle = [c for c in colours if same_family(c, v["primary"]) and not same_family(c, v["accent"])
+              and 3 <= contrast(c, v["bg"]) < contrast(v["primary"], v["bg"])]
+    middle += [mix(v["primary"], v["bg"], s) for s in (.68, .75, .85)]
+    v["shade"] = next((c for c in middle if contrast(ink(c), c) >= 4.5), v["primary"])
+    v["on-shade"] = ink(v["shade"])
+    return theme
 
 
 def make_safe(theme):
