@@ -3,13 +3,14 @@
 Standard library only.
 
 Usage:
-  python render.py decision.json                  saves <title>-<kind>-v1.html and .json next to it; the number goes
+  python render.py decision.json                  saves <title>-<kind>-v1.html, .pdf and .json next to it; the number goes
                                                   up when something changed since the last render
   python render.py decision.json -o out/          the same, in another folder
   python render.py decision.json -o page.html     exactly this file, with no version number
   python render.py decision.json --brand path/to/acme-brand      use a brand-system pack
   python render.py decision.json --style style.json              use a style given on the spot
-  python render.py decision.json --pdf                           also save the PDF (needs Chrome, Chromium or Edge)
+  python render.py decision.json --no-pdf                        leave out the PDF (it needs Chrome, Chromium or Edge)
+  python render.py decision.json -o page.html --pdf              also a PDF next to an exact file name
   python render.py decision.json --check                                          only check the file
 
 The page refuses to render while decision.json has problems (see decision.py), so a broken
@@ -20,6 +21,7 @@ import datetime as dt
 import html
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -251,8 +253,25 @@ def analysis_parts(d, idx):
     return out
 
 
+def short(key):
+    """In the document line these never take a second line; a long feature name can."""
+    return "" if key == "AI feature" else ' class="short"'
+
+
+def two_rows(note):
+    """The footer note as HTML, split near the middle to balance the two-row credit: at a sentence end, else at a comma."""
+    ends = [m.start() for m in re.finditer(r"(?<=[.!?])\s+", note)]
+    if not ends and len(note) > 60:
+        ends = [m.start() for m in re.finditer(r"(?<=,)\s+", note)]
+    if not ends:
+        return e(note)
+    i = min(ends, key=lambda x: abs(x - len(note) / 2))
+    return f"{e(note[:i])} <br>{e(note[i:].strip())}"
+
+
 def render(d, theme, verdict_colours=None, for_print=False, version=None):
-    """verdict_colours: "semantic" (green, blue, amber, red by call) or "brand" (the brand accent).
+    """verdict_colours: "semantic" (green, blue, amber, red by call) or "brand" (accent on primary,
+    with result, trust and evidence labels in shades of the primary and the accent).
     Default: brand under a brand theme, semantic otherwise. for_print: appendix opened, for the --pdf path."""
     idx = D.evidence_index(d)
     mode = d["mode"]
@@ -264,7 +283,7 @@ def render(d, theme, verdict_colours=None, for_print=False, version=None):
     # ----- header and verdict -----
     logo = f'<img class="logo" src="{theme["logo"]}" alt="">' if theme.get("logo") else ""
     in_brand = " in-brand" if (verdict_colours or ("brand" if theme.get("brand") else "semantic")) == "brand" else ""
-    docline = "".join(f"<div><dt>{k}</dt><dd>{val}</dd></div>" for k, val in (
+    docline = "".join(f"<div{short(k)}><dt>{k}</dt><dd>{val}</dd></div>" for k, val in (
         ("AI feature", e(d["feature"])),
         ("Stage", {"bar": "Quality bar", "analysis": "Error analysis"}.get(mode, "Readiness review")),
         ("Status", e(d.get("status", "draft").capitalize())),
@@ -486,21 +505,23 @@ def render(d, theme, verdict_colours=None, for_print=False, version=None):
         n_ev = len(erows)
         what = f"{n_ev} evidence item{'s' if n_ev != 1 else ''}" + (f" and {len(asm)} assumption{'s' if len(asm) != 1 else ''}" if asm else "")
         kicker = '<p class="kicker">Strength: assumption (no source), opinion, anecdote (a few cases), data (measured at scale), tested (measured on the shipped version or in production).</p>'
-        parts.append(f'<section id="evidence" class="appendix"><details{" open" if for_print else ""}><summary><h2>Appendix: evidence</h2>'
-                     f'<span class="sum-note">{e(what)}. <span class="open-word"></span></span></summary>{kicker}{ebody}</details></section>')
+        # set apart below the decision, on its own band under its own heading (one thin line above it)
+        parts.append(f'<div class="part part-appendix" id="part-appendix"><p class="part-h">Appendix</p>'
+                     f'<section id="evidence" class="appendix"><details{" open" if for_print else ""}><summary><h2>Appendix: evidence</h2>'
+                     f'<span class="sum-note">{e(what)}. <span class="open-word"></span></span></summary>{kicker}{ebody}</details></section></div>')
 
     if d.get("method"):
-        method = e(d["method"])
+        method = two_rows(d["method"])
     else:
-        method = (e("Error analysis and binary pass/fail per failure mode (Husain, Shankar), judge validation, pass^k for consistency (Anthropic),")
-                  + "<br>" + e("95% Wilson ranges, evidence strength (Gilad's confidence meter)."))
+        method = two_rows("Error analysis and binary pass/fail per failure mode (Husain, Shankar), judge validation, pass^k for consistency (Anthropic), "
+                          "95% Wilson ranges, evidence strength (Gilad's confidence meter).")
     footer = f'<footer><p>{method}</p><p class="made">Made with ship-ai-or-not<br>by Damjan Gataric</p></footer>'
 
     with open(os.path.join(ASSETS, "page.css"), encoding="utf-8") as fh:
         css = fh.read()
     vars_css = ":root{" + "".join(f"--{k}:{val};" for k, val in theme["vars"].items()) + "}"
     faces = T.font_faces(theme)
-    body_class = ' class="brand"' if theme.get("brand") else ""
+    body_class = f' class="brand{" own-marks" if in_brand else ""}"' if theme.get("brand") else ""
     links = theme.get("font_links") or []
     font_links = ""
     if links:
@@ -519,6 +540,7 @@ def render(d, theme, verdict_colours=None, for_print=False, version=None):
 <style>{faces}
 {vars_css}
 {css}</style>
+<script>if (window.self !== window.top) document.documentElement.classList.add("framed"); // a preview inside an app: printing is blocked there</script>
 </head>
 <body{body_class}>
 <main class="page">
@@ -600,7 +622,9 @@ def main(argv=None):
                     help="verdict box in the brand accent, or in the call colours (green ship, blue ship limited, amber hold, red stop). "
                          "Default: brand with a brand pack or style, semantic otherwise")
     ap.add_argument("--pdf", nargs="?", const="", metavar="FILE",
-                    help="also save an A4 PDF (default: next to the page) using a headless Chrome, Chromium or Edge")
+                    help="save an A4 PDF, using a headless Chrome, Chromium or Edge. Versioned files get one next to the "
+                         "page without asking; use this for another file name, or together with -o page.html")
+    ap.add_argument("--no-pdf", action="store_true", help="don't save a PDF")
     ap.add_argument("--check", action="store_true", help="only check decision.json")
     a = ap.parse_args(argv)
 
@@ -648,7 +672,9 @@ def main(argv=None):
         print("  theme note:", n)
     for n in D.sharing_flags(d):
         print("  sharing note:", n)
-    if a.pdf is not None:
+    if version and a.pdf is None:
+        a.pdf = ""   # apps that preview the page block printing, so the PDF comes as a file with every version
+    if a.pdf is not None and not a.no_pdf:
         pdf = a.pdf or os.path.splitext(out)[0] + ".pdf"
         printable = os.path.splitext(out)[0] + ".print.html"
         with open(printable, "w", encoding="utf-8") as fh:

@@ -22,7 +22,7 @@ Helps CPOs, Heads of Product, and Principal and Senior PMs make a defensible cal
 ## How the pieces fit
 
 ```
-conversation ──► decision.json (saved state) ──► scripts/render.py ──► <feature>-<kind>-v1.html (+ print to PDF)
+conversation ──► decision.json (saved state) ──► scripts/render.py ──► <feature>-<kind>-v1.html and .pdf
                    checked by scripts/decision.py      theme: brand pack > style given now > default
 ```
 
@@ -100,12 +100,11 @@ Follow `references/review.md`. Render the page and show the draft in chat in 3 t
 ## Rendering
 
 ```
-python scripts/render.py decision.json                                # default look
-python scripts/render.py decision.json --pdf                          # also the PDF
+python scripts/render.py decision.json                                # default look: page, PDF and saved state
 python scripts/render.py decision.json --brand <pack folder or .zip>  # brand-system pack
 python scripts/render.py decision.json --style style.json             # style given now
 ```
-- **File names carry the version.** Without `-o` (or with `-o <folder>`), the script saves `<feature>-<kind>-v1.html`, the matching `.json` (the saved state behind that page) and the `.pdf` if asked. The number goes up only when the page or the data changed since the last render, and the page shows it.
+- **File names carry the version.** Without `-o` (or with `-o <folder>`), the script saves `<feature>-<kind>-v1.html`, the matching `.pdf`, and the matching `.json` (the saved state behind that page). The number goes up only when the page or the data changed since the last render, and the page shows it.
   - Give the user the files under these names. Don't rename them or hand over a bare `decision.html` or `decision.json`.
   - Keep working in `decision.json`; it remembers the number. If the user brings back a versioned `.json`, take the one with the highest number and copy it to `decision.json` first.
   - `-o page.html` writes exactly that name, with no version. Don't use it for files the user downloads.
@@ -113,7 +112,7 @@ python scripts/render.py decision.json --style style.json             # style gi
 - The script refuses to render while `decision.json` has problems and lists them. Fix every one and run it again. Never hand-write the page instead.
 - **Styling order:** an installed brand-system pack (a skill folder named `<something>-brand` with `brand.json` and `css/brand.css` or `tokens.json`; there can be several: if the user named a brand, use it, otherwise show every installed brand as a choice, clickable when the app allows it, the user's default first, as in `references/brands.md`); if none, ask **once** whether they can upload one (`--brand` takes a zip); otherwise a style given now (`style.json`: `primary`, `accent`, `text`, `bg`, `font`, `heading_font`, `logo`, `google_fonts`); otherwise the default. With a brand, offer the call colours (green ship, blue ship limited, amber hold, red stop) as the alternative: `--verdict-colours semantic`.
 - Read the script's `theme note` lines and mention colour swaps in one line. Read its `sharing note` lines for the sharing check.
-- **PDF:** `--pdf` saves an A4 PDF with a headless Chrome, Chromium or Edge. If none is found, say so: the page has a **Save as PDF** button.
+- **PDF.** Every version comes with its PDF (A4), made with a headless Chrome, Chromium or Edge. Always give the user the PDF together with the page, without being asked: previews and artifacts in the Claude app block printing and downloads, so the page can't make a PDF there and hides its **Save as PDF** button. If you show the page as an artifact, still attach the PDF file. If the script prints a `pdf note` (no browser found), tell the user: download the page, open it in a browser and use the button there. `--no-pdf` leaves the PDF out.
 
 ## Rules
 - **Bar before results.** Agree the bar before looking at results. If the user shows numbers first, set the bar without using them and record `bar.before_results: false`. The page warns on a `ship` call with a bar set afterwards.
