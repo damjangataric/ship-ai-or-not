@@ -392,6 +392,15 @@ class PresentationTests(unittest.TestCase):
         self.assertIn('class="tk-good"', html)
         self.assertNotIn('<th scope="col">Result</th>', html)
 
+    def test_result_cards_never_leave_one_alone(self):
+        d = sample()
+        base = d["failure_modes"][0]
+        for n, cols in ((3, 3), (4, 4), (5, 3), (6, 3), (7, 4), (8, 4)):
+            d["failure_modes"] = [dict(base, id=f"F{i}") for i in range(n)]
+            html = R.scorecard(d)
+            self.assertIn(f'style="--cols:{cols}"', html)
+            self.assertEqual("sc-wide" in html, n % 2 == 1)
+
     def test_row_scale_zooms_for_high_bars(self):
         self.assertEqual(R.row_scale([99, 99.6, 98.6]), (98, [98, 98.5, 99, 99.5, 100]))
         self.assertEqual(R.row_scale([90, 87, 84.1])[0], 80)

@@ -226,13 +226,18 @@ def scorecard(d):
                      f'<span class="sc-num">{val}</span>'
                      f'<span class="sc-meta">Bar {pct(fm["target"])}{f", all {k} runs" if multi and r else ""}{", must pass" if fm.get("must_pass") else ""}</span>'
                      f'<span class="sc-state">{word}</span></a>')
+    # balanced rows: never one card alone (5 as 3+2, 7 as 4+3); on a phone's two columns an odd last card takes the row
+    n = len(tiles)
+    cols = n if n <= 4 else -(-n // -(-n // 4))
+    if n % 2 and n > 1:
+        tiles[-1] = tiles[-1].replace('<a class="sc ', '<a class="sc sc-wide ', 1)
     tc = trust_counts(d)
     if tc:
         weak = sum(n for r, n in tc if r in ("weak", "unknown"))
         tiles.append(f'<a class="sc-trust" href="#trust"><span class="sc-tq">Can we trust the results?</span>'
                      + "".join(f'<span class="pill t-{r}">{n} {r}</span>' for r, n in tc)
                      + f'<span class="sc-go">{"Read the gaps" if weak else "See the checks"}</span></a>')
-    return f'<nav class="scorecard" aria-label="Results against the bar">{"".join(tiles)}</nav>'
+    return f'<nav class="scorecard" style="--cols:{cols}" aria-label="Results against the bar">{"".join(tiles)}</nav>'
 
 
 def trust_counts(d):

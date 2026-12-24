@@ -305,7 +305,7 @@ footer p { margin: 0; }
 }
 
 /* summary strip: each failure mode against its bar, so the call reads without scrolling */
-.scorecard { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--space-xs); margin: 0 0 var(--space-md); }
+.scorecard { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: var(--space-xs); margin: 0 0 var(--space-md); }
 .sc { display: flex; flex-direction: column; padding: var(--space-sm) var(--space-md) var(--space-sm); border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--text); text-decoration: none; transition: border-color .15s ease; }
 .sc:hover { border-color: var(--primary); }
 .sc:active { opacity: .8; }
@@ -345,7 +345,7 @@ details[open] .open-word::before { content: "Hide"; }
 .appendix details[open] > summary { margin-bottom: var(--space-xs); }
 
 @media (max-width: 720px) {
-  .scorecard { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .scorecard { grid-template-columns: repeat(2, minmax(0, 1fr)); } .scorecard .sc-wide { grid-column: 1 / -1; }
   section .grid2 { gap: var(--space-lg); }
   /* quality bar rows as cards: name, how it's checked, then bar and result side by side, each labelled */
   .bar tr { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-lg); }
