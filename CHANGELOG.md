@@ -2,6 +2,18 @@
 
 All notable changes to ship-ai-or-not. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): patch releases fix things, minor releases add features.
 
+## [0.4.0] - 2026-12-24
+
+### Changed
+- **It uses the writing skill you have.** If you have a skill that edits text so it doesn't sound machine-written, the page's texts go through it first, whatever it is called. It is found by what it does, so a skill with a similar name that restyles screens is left out. Claude says which one it used. Without one, everything works as before.
+- **A tidier PDF.** Long tables continue on the next page instead of leaving most of a page empty. No box is cut in half between two pages, also with long texts, and a title stays with what follows it.
+- **"Running it" reads as a list of rows**, with the label on the left and the answer on the right.
+- **A missed bar stands out everywhere.** "Below bar" has the accent colour in the detailed results too, not only at the top.
+- **The "strong" count is visible** on the pale strip under the results.
+- **The titles under "Next steps" start at the same height.**
+- **An example says so.** The example pages say "all numbers are made up" next to the logo. Set `made_up` for your own test page to get the same label.
+- **More white space in the two boxes with the reasons and what would change the call**, at the sides and between the rows.
+
 ## [0.3.0] - 2026-12-24
 
 ### Added

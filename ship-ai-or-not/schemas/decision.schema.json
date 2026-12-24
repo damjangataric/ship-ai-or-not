@@ -13,6 +13,7 @@
       "properties": {"number": {"type": "integer", "minimum": 1}, "fingerprint": {"type": "string"}}
     },
     "title": {"type": "string"},
+    "made_up": {"type": "boolean", "description": "True for an example or a test: page 1 then says that all numbers are made up"},
     "company": {"type": "string", "description": "The user's company, as it should stand on the page. Shown only in the Alpine look, with its initials."},
     "feature": {"type": "string", "description": "The AI feature's name"},
     "question": {"type": "string"},

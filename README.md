@@ -65,6 +65,8 @@ It reads results pasted, as CSV or JSON, or from Jira, Confluence and eval platf
 
 The page comes with a matching `.json`, the saved state behind it. The number in the names goes up each time something changed, and the page shows it, so the highest number in your downloads is the latest. Review sheets and saved labels carry the date and time instead.
 
+**Optional: a writing skill.** If you have a skill that edits text so it doesn't sound machine-written, the page's texts go through it first, whatever it is called. One example is [unslop](https://github.com/jlwin/unslop_ai) by Jean-Luc Winkler (MIT, English and German).
+
 ## What it doesn't do
 
 It doesn't write judge prompts, eval code or datasets, and it doesn't set up monitoring. For that, use an evals engineering toolkit such as Hamel Husain and Shreya Shankar's `evals` plugin, or your eval platform. ship-ai-or-not is for the person who signs off, not the person writing the judge prompt.

@@ -3,6 +3,7 @@
   "title": "Meeting summaries: quality bar",
   "feature": "AI meeting summaries",
   "question": "What must AI meeting summaries get right before we launch them?",
+  "made_up": true,
   "mode": "bar",
   "status": "draft",
   "date": "2026-12-18",

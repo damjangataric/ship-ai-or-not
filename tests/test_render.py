@@ -407,5 +407,42 @@ class PresentationTests(unittest.TestCase):
         self.assertEqual(R.row_scale([10])[0], 0)
 
 
+class PdfLayout(unittest.TestCase):
+    """Page 1 carries the whole summary, and no box is cut across two pages."""
+
+    def setUp(self):
+        with open(os.path.join(REPO, "ship-ai-or-not", "assets", "page.css"), encoding="utf-8") as fh:
+            self.css = fh.read().split("@media print {\n  @page")[1]
+
+    def test_summary_cards_print_side_by_side_and_whole(self):
+        self.assertRegex(self.css, r"\.page > \.grid2 { display: grid; [^}]*break-inside: avoid; }")
+
+    def test_very_long_cards_print_one_under_the_other(self):
+        self.assertEqual(R.grid_class("<li>short</li>", "<li>short</li>"), "grid2")
+        self.assertEqual(R.grid_class("<li>short</li>", "<li>" + "long text " * 200 + "</li>"), "grid2 stack")
+        self.assertEqual(R.grid_class('<li title="' + "x" * 2000 + '">short</li>'), "grid2")
+        self.assertRegex(self.css, r"\.grid2\.stack > \.card { break-inside: avoid;")
+
+    def test_tables_can_break_and_titles_stay_with_what_follows(self):
+        self.assertIn(".tablewrap { overflow: visible; }", self.css)
+        self.assertRegex(self.css, r"\.part-h, summary, h2, h3[^{]*{ break-after: avoid; }")
+        self.assertIn("#gaps { break-before: avoid; break-inside: avoid; }", self.css)
+
+    def test_running_it_is_rows_and_a_missed_bar_uses_the_accent(self):
+        with open(os.path.join(REPO, "examples", "ask-billy-review", "decision.json"), encoding="utf-8") as fh:
+            html = R.render(json.load(fh), T.default())
+        self.assertIn('class="facts rows"', html)
+        self.assertRegex(html, r"\.own-marks [^{}]*\.st-missed[^{}]*{[^}]*var\(--accent\)")
+
+    def test_an_example_says_so_on_page_one(self):
+        with open(os.path.join(REPO, "examples", "ask-billy-review", "decision.json"), encoding="utf-8") as fh:
+            d = json.load(fh)
+        label = "Example page: all numbers are made up"
+        html = R.render(d, T.default())
+        self.assertLess(html.index(label), html.index("<h1>"))
+        del d["made_up"]
+        self.assertNotIn(label, R.render(d, T.default()))
+
+
 if __name__ == "__main__":
     unittest.main()

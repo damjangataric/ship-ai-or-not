@@ -3,6 +3,7 @@
   "title": "Support answer assistant: launch review",
   "feature": "Support answer assistant",
   "question": "Is the support answer assistant ready for customers?",
+  "made_up": true,
   "mode": "review",
   "status": "draft",
   "date": "2026-12-18",

@@ -3,6 +3,7 @@
   "title": "Ask Billy arrival times: launch review",
   "feature": "Ask Billy arrival times",
   "question": "Is Ask Billy ready to tell people when their parcel will arrive?",
+  "made_up": true,
   "mode": "review",
   "status": "draft",
   "date": "2027-03-02",

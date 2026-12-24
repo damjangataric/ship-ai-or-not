@@ -29,8 +29,13 @@ The reader is a busy leader who wasn't in the conversation. They should get the 
 - **Each sentence adds a fact.** Don't restate the summary in the reasons.
 - **No em dashes** in page text.
 - **Numbers must agree** across the summary, reasons and the bar table.
-- If the **unslop** skill is installed, run it in edit mode over the text fields before the final render. Keep every number, name and source unchanged.
-- **Then run the check, always:** `python scripts/wording.py decision.json`, before the final render and after unslop. It lists stock phrases, em dashes, leftovers of the chat and unfilled placeholders, with the field and what to do instead. It changes nothing and doesn't judge the rest of the writing.
+- **First, the user's own writing skill, if there is one.** Look through the skills available in this session for one that edits finished text so it doesn't read as machine-written. People have different ones, under different names.
+  - **Go by the description, not the name.** Two skills can share a name: one called unslop edits prose, another one restyles screens. Leave out skills that change a design or a page's code, write new content, translate or optimise for search.
+  - Use **one**. If the user named one, or their instructions do, take that. Otherwise take the closest fit, without asking.
+  - Give it only the text fields of `decision.json`, to edit and not to rewrite from scratch. Never give it the finished page. Leave out quotes, names, sources and anything locked or agreed.
+  - Compare before and after: every number, name, source and quote is the same, and so is the strength of each claim. Undo what isn't.
+  - Say in one line which skill you used. None there: go on without a word about it, and don't suggest installing one.
+- **Then run the check, always:** `python scripts/wording.py decision.json`, before the final render and after the writing skill. It lists stock phrases, em dashes, leftovers of the chat and unfilled placeholders, with the field and what to do instead. It changes nothing and doesn't judge the rest of the writing.
   - Rewrite each place yourself, then run it again. Keep every number, name, source and quote, and the strength of the claim: "could" stays "could".
   - The user's own words or the right term for the subject ("robust" in statistics): leave it. Don't twist a good sentence to silence the check.
   - The phrase lists are English. In another language, follow the rules above by hand.

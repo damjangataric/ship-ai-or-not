@@ -318,7 +318,7 @@ def analysis_parts(d, idx):
     if an.get("from_suggestion"):
         facts.append(f"<div><dt>Taken from Claude's suggestions</dt><dd>{an['from_suggestion']} labels, each accepted by the reviewer</dd></div>")
     sat = an.get("last_new_at")
-    body = f'<dl class="facts ops">{"".join(facts)}</dl>'
+    body = f'<dl class="facts rows">{"".join(facts)}</dl>'
     if sat and n:
         quiet = n - sat
         enough = quiet >= max(15, int(0.25 * n))
@@ -346,6 +346,12 @@ def two_rows(note):
         return e(note)
     i = min(ends, key=lambda x: abs(x - len(note) / 2))
     return f"{e(note[:i])} <br>{e(note[i:].strip())}"
+
+
+def grid_class(*cards):
+    """Side by side in the PDF, unless a card is so long that it would not fit on one page."""
+    longest = max((len(re.sub(r"<[^>]+>", "", c)) for c in cards), default=0)
+    return "grid2 stack" if longest > 1500 else "grid2"
 
 
 def render(d, theme, verdict_colours=None, for_print=False, version=None):
@@ -440,7 +446,7 @@ def render(d, theme, verdict_colours=None, for_print=False, version=None):
 
     top = f"""
 <header class="top">
-  <div class="brandline">{logo}<button type="button" class="pdf-btn" onclick="window.print()" title="Opens the print dialog: choose Save as PDF">Save as PDF</button></div>
+  <div class="brandline">{logo}{'<p class="madeup">Example page: all numbers are made up</p>' if d.get("made_up") else ""}<button type="button" class="pdf-btn" onclick="window.print()" title="Opens the print dialog: choose Save as PDF">Save as PDF</button></div>
   <dl class="docline">{docline}</dl>
   <h1>{e(d["question"])}</h1>
 </header>
@@ -453,7 +459,7 @@ def render(d, theme, verdict_colours=None, for_print=False, version=None):
 </div>
 {changed_note(d, version)}{scorecard(d)}
 {warn_html}
-<div class="grid2">
+<div class="{grid_class(left, "".join(flips))}">
   {left}
   <div class="card flip"><h2 class="label">{flip_title}</h2><ul>{''.join(flips) or '<li>Nothing listed yet.</li>'}</ul></div>
 </div>"""
@@ -572,7 +578,7 @@ def render(d, theme, verdict_colours=None, for_print=False, version=None):
         ("cost", "Cost per answer"), ("latency", "Response time"), ("rollout", "Rollout"), ("rollback", "Rollback"),
         ("owner", "Owns quality after launch"), ("monitoring", "Watched after launch")) if ops.get(key)]
     if orows:
-        parts.append(section("Running it", f'<dl class="facts ops">{"".join(orows)}</dl>', "operations"))
+        parts.append(section("Running it", f'<dl class="facts rows">{"".join(orows)}</dl>', "operations"))
 
     # ----- next -----
     nb = []
@@ -582,9 +588,9 @@ def render(d, theme, verdict_colours=None, for_print=False, version=None):
     if nx.get("retest"):
         nb.append(f'<div class="card"><h3>Next review</h3><p>{e(nx["retest"])}</p></div>')
     if nx.get("first_step"):
-        nb.append(f'<div class="card accent"><h3>First step</h3><p>{e(nx["first_step"])}</p></div>')
+        nb.append(f'<div class="card"><h3>First step</h3><p>{e(nx["first_step"])}</p></div>')
     if nx.get("instead"):
-        nb.append(f'<div class="card accent"><h3>What we do instead</h3><p>{e(nx["instead"])}</p></div>')
+        nb.append(f'<div class="card"><h3>What we do instead</h3><p>{e(nx["instead"])}</p></div>')
     if nb:
         parts.append(section("Next steps", f'<div class="grid2">{"".join(nb)}</div>', "next"))
 

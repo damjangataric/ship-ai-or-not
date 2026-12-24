@@ -2,6 +2,7 @@
   "title": "What goes wrong in the support answer assistant",
   "feature": "Support answer assistant",
   "question": "What is going wrong in the support assistant's answers?",
+  "made_up": true,
   "date": "2026-12-21",
   "mode": "analysis",
   "status": "draft",

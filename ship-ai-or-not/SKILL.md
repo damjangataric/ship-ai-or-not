@@ -4,7 +4,7 @@ description: Helps a product leader decide whether an AI feature (chatbot, assis
 license: MIT
 metadata:
   author: Damjan Gataric
-  version: "0.3.0"
+  version: "0.4.0"
   repository: https://github.com/damjangataric/ship-ai-or-not
 ---
 
@@ -104,7 +104,7 @@ Loop back to step 1 or 2 for the touched items only. **Every new version says wh
 If the user said "Ask me later" to the open questions, offer them once more now.
 1. Set `status` to `final` only if the user says so.
 2. Run the **sharing check** (`references/sharing.md`) and include the script's `sharing note` lines.
-3. Run the writing check in `references/document.md` over the text fields: the unslop skill first, if it is installed, then `python scripts/wording.py decision.json`, always. Then render. Give the user the page, its `.json` and a 3-line summary.
+3. Run the writing check in `references/document.md` over the text fields: the user's own writing skill first, if they have one (found by what it does, not by its name), then `python scripts/wording.py decision.json`, always. Then render. Give the user the page, its `.json` and a 3-line summary.
 4. Offer one next step: for a bar, a plan to collect inputs and label cases; for `ship-limited`, the rollout note; for `hold`, the fix list as tickets (drafted, not created); for `stop`, a short note to stakeholders.
 
 ## Rendering
@@ -130,7 +130,7 @@ python scripts/render.py decision.json --look alpine                  # the look
 ## Rules
 - **Bar before results.** Agree the bar before looking at results. If the user shows numbers first, set the bar without using them and record `bar.before_results: false`. The page warns on a `ship` call with a bar set afterwards.
 - **Look at the failures, not only the score.** Ask for a handful of failed examples per must-pass mode. A score nobody has read examples behind is weak evidence.
-- **No made-up numbers.** Never invent a pass rate, case count, cost or threshold. Use the user's figures, marked as estimates when they are. Ask, or record your own suggestion as a labelled assumption.
+- **No made-up numbers.** Never invent a pass rate, case count, cost or threshold. Use the user's figures, marked as estimates when they are. Ask, or record your own suggestion as a labelled assumption. If the user says the figures are a test or an example, set `made_up` to true, so page 1 says so. Leave it out for a real one: the bundled example has it.
 - **An AI judge is not ground truth.** Results graded by an AI judge are only as good as its check against human labels. Unchecked judge results cap trust in `grading` at `weak`.
 - **Per failure mode, not blended.** If the team reports one overall score, ask for the split. One blended number can hide a must-pass mode that fails.
 - **Assess before you agree.** If the user asks for a call ("call it ship"), assess first and say plainly what the evidence supports. They can overrule you: use their call, keep ratings and warnings honest, and record their view as opinion-level evidence.

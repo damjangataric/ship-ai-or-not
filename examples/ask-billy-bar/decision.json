@@ -3,6 +3,7 @@
   "title": "Ask Billy arrival times: quality bar",
   "feature": "Ask Billy arrival times",
   "question": "What must Ask Billy get right before it tells people when their parcel will arrive?",
+  "made_up": true,
   "mode": "bar",
   "status": "draft",
   "date": "2027-01-14",
