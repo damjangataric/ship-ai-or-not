@@ -23,7 +23,7 @@
 1. **A "3 in a row" requirement became a separate failure mode with a derived 42% as its pass rate**, which the page then cubed again. SKILL.md, quality-bar.md and document.md now say: put `every_time` on the mode itself, and `pass_rate` is always the per-run rate as measured.
 2. **Dates in sources were flagged as phone numbers** by the sharing check. Fixed, with a test.
 
-Round 2 (after the fixes) and a real-use test at ECS are next.
+Round 2 (after the fixes) was not run. Later versions (0.2.0) changed the questions, the page and the warnings without a new eval round: see the README for what was tested since.
 
 # Eval results, v0.2 error analysis (21 Dec 2026)
 

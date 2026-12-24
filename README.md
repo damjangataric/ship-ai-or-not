@@ -71,7 +71,10 @@ It doesn't write judge prompts, eval code or datasets, and it doesn't set up mon
 
 ## Honest limits
 
-- **Evals:** see [ship-ai-or-not/evals/RESULTS.md](ship-ai-or-not/evals/RESULTS.md) for the with and without comparison.
+- **What was tested, and what wasn't:**
+  - **Evals on earlier versions only.** 8 cases for setting a bar and reviewing results (18 Dec 2026: 33/33 with the skill, 25/33 without) and 3 cases for finding what goes wrong (21 Dec: 12/12 against 7/12), on Claude Sonnet with best-guess answers instead of a live user. The baseline made the right call in every case too; the skill adds the structure, the warnings and the page. Not run again on 0.2.0. Details: [ship-ai-or-not/evals/RESULTS.md](ship-ai-or-not/evals/RESULTS.md).
+  - **One real test in a Claude chat:** the author set a quality bar for a real AI feature (two versions, including going through the open questions). Everything it found is fixed in 0.2.0, but the fixed version has not been run on that product again.
+  - **Not tried on real data yet:** reviewing real eval results, finding what goes wrong in a real trace export, and the review sheet with real generated images. The samples use a made-up company and made-up numbers.
 - **It won't invent numbers.** No pass rate, case count, cost or threshold appears without a source. Weak inputs give low-confidence calls, which is the point.
 - **Connectors are read only.**
 - **The page is in English by default.** Set `lang` in `decision.json` for other languages; labels aren't translated yet.
@@ -80,7 +83,7 @@ It doesn't write judge prompts, eval code or datasets, and it doesn't set up mon
 
 Built on the practice taught by Hamel Husain and Shreya Shankar (error analysis, binary pass/fail per failure mode, one domain expert as judge, checking AI judges against human labels), Anthropic's ["Demystifying evals for AI agents"](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) (capability and regression evals, pass^k), and Itamar Gilad's confidence meter. None of their text is reproduced.
 
-Page built on build-or-not's design, polished with the floor rules of [Hallmark](https://github.com/Nutlope/hallmark) (MIT). Default fonts: [Piazzolla](https://github.com/huertatipografica/piazzolla) by Huerta Tipográfica and [IBM Plex Sans](https://github.com/IBM/plex) by IBM, both under the SIL Open Font License 1.1 (licence texts in `ship-ai-or-not/assets/fonts/`).
+Page built on build-or-not's design, polished with the floor rules of [Hallmark](https://github.com/Nutlope/hallmark) (MIT). Default fonts: [Piazzolla](https://github.com/huertatipografica/piazzolla) by Huerta Tipográfica and [IBM Plex Sans](https://github.com/IBM/plex) by IBM, both under the SIL Open Font License 1.1; the Alpine look uses [Archivo](https://github.com/Omnibus-Type/Archivo) by Omnibus-Type, under the same licence (licence texts in `ship-ai-or-not/assets/fonts/`).
 
 ## Licence
 

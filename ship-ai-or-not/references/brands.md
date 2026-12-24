@@ -23,7 +23,7 @@ Alpine is the look of the skills' demo pages (the Ask Billy samples): night blue
 python scripts/render.py decision.json --look alpine
 ```
 - **Company name.** It stands at the top left, with the initials in a square in place of a logo. Save it as `company` in `decision.json`. If you don't know it yet, ask in the same message; if the user skips it, the page has no name and no initials. Never guess one.
-- **Initials.** The script picks them: Blue Lantern becomes BL, Paperkite becomes P, ECS stays ECS. If the user wants others: `--initials XY`, or `--initials ""` for the name alone. Pass it on every later render too.
+- **Initials.** The script picks them: Blue Lantern becomes BL, Paperkite becomes P, ABC stays ABC. If the user wants others: `--initials XY`, or `--initials ""` for the name alone. Pass it on every later render too.
 - **They have a logo or colours?** Then use a style given now instead. Don't mix the two.
 
 ## Ask once
