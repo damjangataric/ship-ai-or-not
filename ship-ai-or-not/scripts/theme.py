@@ -8,11 +8,13 @@ Colours that would be hard to read are replaced by safe ones, and the reason is 
 import argparse
 import base64
 import colorsys
+import html
 import json
 import os
 import re
 import sys
 import tempfile
+import unicodedata
 import urllib.parse
 import zipfile
 
@@ -36,6 +38,27 @@ DEFAULT = {
     "notes": [],
     "brand": False,
     "font_links": [],
+}
+
+# The look of the demo pages, for anyone who wants it: the colours, font and layout, never the demo company's name or logo.
+# The user's own company name goes on top, with its initials in place of a logo (see initials() below).
+ALPINE = {
+    "name": "Alpine",
+    "vars": {
+        "bg": "#FDFEFF",
+        "surface": "#F7FAFC",
+        "border": "#CFDFEB",
+        "text": "#14213D",
+        "muted": "#435C7A",
+        "primary": "#14213D",
+        "accent": "#B84300",
+        "font-body": '"Archivo", system-ui, -apple-system, "Segoe UI", "Roboto", "Arial", sans-serif',
+        "font-heading": '"Archivo", system-ui, -apple-system, "Segoe UI", "Roboto", "Arial", sans-serif',
+        "radius": "14px",
+    },
+    "colours": ["#B84300", "#CFE3EF", "#14213D", "#2F6096", "#FF6B1A", "#F7FAFC"],
+    "bright": "#FF6B1A",
+    "fonts": {"Archivo": [("archivo-latin.woff2", "400 800", "100% 110%")]},
 }
 
 # Maps brand-system's CSS variables (css/brand.css) to ours.
@@ -308,6 +331,61 @@ def default():
     return {"name": "Default", "vars": dict(DEFAULT["vars"]), "logo": None, "notes": [], "brand": False, "font_links": []}
 
 
+def alpine(company=None, letters=None):
+    """The Alpine look, with the company's name and initials when they are known. No name: no mark, never a made-up one."""
+    theme = {"name": ALPINE["name"], "vars": dict(ALPINE["vars"]), "logo": None, "notes": [], "brand": True,
+             "font_links": [], "fonts": ALPINE["fonts"], "company": (company or "").strip(), "initials": ""}
+    if theme["company"]:
+        theme["initials"] = initials(theme["company"]) if letters is None else letters.strip()[:3]
+    return add_balance(make_safe(theme), ALPINE["colours"], ALPINE["bright"])
+
+
+# ---------- company initials, for a page without a logo ----------
+
+LEGAL_ENDINGS = {"inc", "incorporated", "corp", "corporation", "co", "company", "ltd", "limited", "llc", "llp", "plc", "pty",
+                 "gmbh", "ag", "kg", "se", "sa", "sas", "sarl", "srl", "spa", "bv", "nv", "ab", "as", "aps", "oy", "doo", "dd",
+                 "kft", "sro"}
+ARTICLES = {"the", "der", "die", "das"}
+SMALL_WORDS = ARTICLES | {"and", "of", "for", "de", "du", "la", "le", "et", "und", "y", "e", "i"}
+# Pairs people read as something else (Nazi signs, insults, toilets, illness): such a name gets one letter.
+AVOID = {"SS", "SA", "HH", "KK", "KKK", "WC", "PP", "BS", "BO", "FU", "VD", "STD", "ASS"}
+
+
+def initials(name):
+    """One or two letters for a company name, the way other platforms do it when there is no logo.
+
+    Two words or more: the first letter of the first two that matter. One word: one letter.
+    A short name in capitals (ECS, 3M) stays as people know it. Nothing usable, such as only an emoji: "".
+    """
+    words = []
+    for raw in re.split(r"[\s&+,\-\u2013\u2014]+", unicodedata.normalize("NFC", re.sub(r"\([^)]*\)", " ", name or ""))):
+        word = "".join(c for c in raw if unicodedata.category(c)[0] in "LNM")
+        if word:
+            words.append(word)
+    while len(words) > 1 and words[-1].lower() in LEGAL_ENDINGS:
+        words.pop()
+    if len(words) > 1 and words[0].lower() in ARTICLES:
+        words = words[1:]
+    words = words[:1] + [w for w in words[1:] if w.lower() not in SMALL_WORDS]
+    if not words:
+        return ""
+    if 2 <= len(words[0]) <= 3 and words[0].isupper():
+        return words[0]
+    out = "".join(w[0] for w in words[:2]).upper()
+    return out[:1] if out in AVOID else out
+
+
+def brand_mark(theme):
+    """What stands at the top left of the page: the brand's logo, or the company's initials next to its name, or nothing."""
+    if theme.get("logo"):
+        return f'<img class="logo" src="{theme["logo"]}" alt="">'
+    if not theme.get("company"):
+        return ""
+    letters = theme.get("initials") or ""
+    mark = f'<span class="co-mark n{len(letters)}" aria-hidden="true">{html.escape(letters)}</span>' if letters else ""
+    return f'<div class="co">{mark}<span class="co-name">{html.escape(theme["company"])}</span></div>'
+
+
 def add_balance(theme, colours=(), bright=None):
     """Colours for a 60-30-10 page: the light background, then a tint of the primary for bands, then the accent.
 
@@ -398,19 +476,22 @@ def font_faces(theme):
     """@font-face rules, as data URIs, for the bundled fonts this theme leads with."""
     wanted = {first_family(theme["vars"].get(k)) for k in ("font-body", "font-heading")}
     out = []
-    for family in sorted(wanted & set(BUNDLED_FONTS)):
-        for fname, weight in BUNDLED_FONTS[family]:
+    fonts = dict(BUNDLED_FONTS, **theme.get("fonts", {}))
+    for family in sorted(wanted & set(fonts)):
+        for fname, weight, *stretch in fonts[family]:
             path = os.path.join(FONT_DIR, fname)
             if not os.path.isfile(path):
                 continue
             with open(path, "rb") as fh:
                 data = base64.b64encode(fh.read()).decode()
             out.append(f'@font-face{{font-family:"{family}";src:url(data:font/woff2;base64,{data}) format("woff2");'
-                       f'font-weight:{weight};font-style:normal;font-display:swap;}}')
+                       f'font-weight:{weight};{f"font-stretch:{stretch[0]};" if stretch else ""}font-style:normal;font-display:swap;}}')
     return "\n".join(out)
 
 
-def resolve(brand=None, style=None, base_dir="."):
+def resolve(brand=None, style=None, base_dir=".", look=None, company=None, letters=None):
+    if look == "alpine":
+        return alpine(company, letters)
     if brand:
         return from_brand_pack(brand)
     if style:

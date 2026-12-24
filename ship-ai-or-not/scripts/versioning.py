@@ -11,6 +11,7 @@ import re
 import unicodedata
 
 KEY = "file_version"
+NOT_CONTENT = (KEY, "open_questions")   # bookkeeping: changing these is not a new version
 
 
 def slug(text, limit=60):
@@ -28,7 +29,7 @@ def number(d):
 
 
 def fingerprint(d, page):
-    data = {k: v for k, v in d.items() if k != KEY}
+    data = {k: v for k, v in d.items() if k not in NOT_CONTENT}
     text = json.dumps(data, sort_keys=True, ensure_ascii=False) + page
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
