@@ -15,6 +15,7 @@ Check the tools available in this session. Don't name the tool to the user; just
 - **Leave room to type.** Every card lets the user answer in their own words.
 - **Batch small questions.** Up to three related questions on one card, not one card per turn.
 - **Facts stay open.** "What does it do?", "What did the pilot show?" and numbers are plain questions, not squeezed into options. A question can be part choice and part text: ask the choice on the card and the rest in one line.
+- **Values can be skipped or filled in.** For a number, a name or a date (cases in the test, the decider, a deadline), give a text field or a line to type in, with a placeholder that shows the answer you expect ("e.g. 400 cases", "e.g. Greta, CPO", "e.g. 15 Feb"), and **Skip for now** as a choice. A skipped value stays open on the page; never fill it with a guess.
 - **Never make the choice for the user** in text after the card. Wait for the answer.
 
 ## Where the skill offers choices
@@ -33,7 +34,7 @@ Check the tools available in this session. Don't name the tool to the user; just
 | Review | After each draft, once the open questions are settled | Accept · Challenge a rating · Add context |
 | Outcome | Status | Keep as draft · Mark final |
 | Outcome | Sharing check, per item | Keep · Use the rewrite · Remove (several items on one card) |
-| Outcome | Style | As in `brands.md`: brand packs, the Alpine look with their initials, colours given now, default |
+| Outcome | Style (once, with the open-questions offer) | As in `brands.md`: brand packs, the Alpine look with their initials, colours given now, keep as it is |
 | Outcome | Verdict colours (with a brand) | Brand colours · Call colours |
 
 ## Going through the open questions
@@ -65,3 +66,6 @@ No answer, or an answer about something else, counts as "Ask me later". Ask the 
 8. Then ask the review question.
 
 **Only one thing open?** Ask it straight away, without the offer.
+
+## The look, asked once
+Content comes first. The first version uses the one installed brand pack if there is exactly one, otherwise the default look; don't open with a style question. Ask about the look **once**, on the same card as the open-questions offer (or as the review question when nothing is open): the brand packs, an upload, the Alpine look with their initials, colours given now, or keep it as it is. Then the answers and the look land in **one** new version, not one version per change. Don't ask again unless the user brings it up.

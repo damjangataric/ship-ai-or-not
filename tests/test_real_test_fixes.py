@@ -92,6 +92,14 @@ class DraftBar(unittest.TestCase):
         self.assertIn("Agreed before results", html)
         self.assertIn("by Greta Steinbock, CPO", html)
 
+    def test_agreed_without_timing_claims_no_timing(self):
+        d = bar()
+        d["bar"]["agreed_by"] = "Greta Steinbock, CPO"
+        d["bar"].pop("before_results", None)
+        html = R.render(d, T.default())
+        self.assertNotIn("Agreed before results", html)
+        self.assertIn(">Agreed<", html)
+
     def test_must_pass_reads_as_an_allowance(self):
         html = R.render(bar(), T.default())
         self.assertIn("in at most 1% of cases", html)

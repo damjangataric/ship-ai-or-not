@@ -362,6 +362,8 @@ def render(d, theme, verdict_colours=None, for_print=False, version=None):
         sub = DRAFT_BAR
     elif mode == "bar" and bar.get("before_results") is False:
         sub = "Agreed after results"
+    elif mode == "bar" and bar.get("before_results") is not True:
+        sub = "Agreed"  # never claim "before results" unless the file says so
     warnings = list(d.get("warnings", [])) + D.auto_warnings(d)
 
     # ----- header and verdict -----
