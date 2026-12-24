@@ -156,6 +156,9 @@ body.brand { background: var(--tint); }
 .tablewrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; vertical-align: top; padding: var(--space-sm) var(--space-sm) var(--space-sm) 0; border-bottom: 1px solid var(--border); }
+/* the lines of one text sit closer to each other than to the rules around them (owner's rule, as in worked-or-not) */
+th, td { padding-block: 14px; line-height: 1.35; }
+.pd-note, .reasons li, .flip li, .facts dd, .gaps li, .warn { line-height: 1.35; }
 thead th { font-size: var(--text-sm); color: var(--muted); font-weight: 400; padding-top: 0; }
 tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
 .risks th[scope=row] { width: 30%; font-weight: 400; }
@@ -443,7 +446,9 @@ details[open] .open-word::before { content: "Hide"; }
   .cite { break-before: avoid; }
   /* the footer never starts a page alone */
   footer { break-before: avoid; break-inside: avoid; margin-top: var(--space-md); }
-  .evidence td { padding-block: 6px; }
+  .evidence td { padding-block: 11px; }
+  th, td { padding-block: 10px; line-height: 1.3; }
+  .pd-note, .reasons li, .flip li, .facts dd { line-height: 1.3; }
   section { margin-top: var(--space-lg); padding-top: var(--space-sm); }
   a { color: inherit; text-decoration: none; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
