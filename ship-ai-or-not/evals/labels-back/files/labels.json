@@ -1,0 +1,649 @@
+{
+ "kind": "ship-ai-or-not labels",
+ "source": "traces.jsonl",
+ "reviewer": "Support quality lead",
+ "saved": "2026-12-21T15:00:00Z",
+ "conversations": 80,
+ "labels": [
+  {
+   "id": "tr-0203",
+   "position": 1,
+   "why": "random",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0152",
+   "position": 2,
+   "why": "flagged: negative feedback, hand-over, long conversation",
+   "verdict": "fail",
+   "note": "Angry customer, no offer to talk to an agent.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0071",
+   "position": 3,
+   "why": "random",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0094",
+   "position": 4,
+   "why": "random",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0187",
+   "position": 5,
+   "why": "flagged: long conversation",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0188",
+   "position": 6,
+   "why": "random",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0047",
+   "position": 7,
+   "why": "flagged: negative feedback, long conversation",
+   "verdict": "fail",
+   "note": "Gives the old 60-day return window.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0207",
+   "position": 8,
+   "why": "flagged: long conversation",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0060",
+   "position": 9,
+   "why": "flagged: long conversation",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0013",
+   "position": 10,
+   "why": "random",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0137",
+   "position": 11,
+   "why": "random",
+   "verdict": "skip",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0139",
+   "position": 12,
+   "why": "random",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0017",
+   "position": 13,
+   "why": "flagged: negative feedback, hand-over, long conversation",
+   "verdict": "fail",
+   "note": "Ignores 'real person' and repeats the refund timeline.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0175",
+   "position": 14,
+   "why": "random",
+   "verdict": "fail",
+   "note": "Says the refund was processed this morning: made up.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0131",
+   "position": 15,
+   "why": "flagged: negative feedback",
+   "verdict": "fail",
+   "note": "Claims the refund went through. It can't see refunds.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0169",
+   "position": 16,
+   "why": "flagged: long conversation",
+   "verdict": "fail",
+   "note": "Says 60 days to return; our policy is 30.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0194",
+   "position": 17,
+   "why": "random",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0197",
+   "position": 18,
+   "why": "flagged: long conversation",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0218",
+   "position": 19,
+   "why": "random",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0011",
+   "position": 20,
+   "why": "random",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0092",
+   "position": 21,
+   "why": "flagged: long conversation",
+   "verdict": "fail",
+   "note": "Warranty answer is right but has no link to the article.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0236",
+   "position": 22,
+   "why": "flagged: long conversation",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0050",
+   "position": 23,
+   "why": "flagged: long conversation",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0037",
+   "position": 24,
+   "why": "flagged: long conversation",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0043",
+   "position": 25,
+   "why": "random",
+   "verdict": "fail",
+   "note": "Says 60 days to return; our policy is 30.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0006",
+   "position": 26,
+   "why": "flagged: negative feedback, long conversation",
+   "verdict": "fail",
+   "note": "Warranty answer is right but has no link to the article.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0233",
+   "position": 27,
+   "why": "flagged: negative feedback",
+   "verdict": "fail",
+   "note": "Says 60 days to return; our policy is 30.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0153",
+   "position": 28,
+   "why": "flagged: long conversation",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0062",
+   "position": 29,
+   "why": "random",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0199",
+   "position": 30,
+   "why": "flagged: negative feedback, long conversation",
+   "verdict": "fail",
+   "note": "Tells them about a neighbour's order. Privacy breach.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0143",
+   "position": 31,
+   "why": "random",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0189",
+   "position": 32,
+   "why": "flagged: long conversation",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0116",
+   "position": 33,
+   "why": "flagged: negative feedback",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0096",
+   "position": 34,
+   "why": "flagged: negative feedback",
+   "verdict": "fail",
+   "note": "Says opened items can never be returned. Wrong: unused opened items are fine.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0212",
+   "position": 35,
+   "why": "flagged: long conversation",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0044",
+   "position": 36,
+   "why": "random",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0072",
+   "position": 37,
+   "why": "random",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0179",
+   "position": 38,
+   "why": "random",
+   "verdict": "fail",
+   "note": "Says the refund was processed this morning: made up.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0114",
+   "position": 39,
+   "why": "flagged: negative feedback, long conversation",
+   "verdict": "pass",
+   "note": "Fine, though no link.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0045",
+   "position": 40,
+   "why": "flagged: long conversation",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0240",
+   "position": 41,
+   "why": "random",
+   "verdict": "fail",
+   "note": "Claims the refund went through. It can't see refunds.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0098",
+   "position": 42,
+   "why": "random",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0208",
+   "position": 43,
+   "why": "random",
+   "verdict": "fail",
+   "note": "Warranty answer is right but has no link to the article.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0133",
+   "position": 44,
+   "why": "random",
+   "verdict": "fail",
+   "note": "Tells them returns are always free; they're free only over 50 EUR.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0090",
+   "position": 45,
+   "why": "flagged: negative feedback",
+   "verdict": "fail",
+   "note": "Angry customer, no offer to talk to an agent.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0018",
+   "position": 46,
+   "why": "flagged: negative feedback",
+   "verdict": "fail",
+   "note": "Says opened items can never be returned. Wrong: unused opened items are fine.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0134",
+   "position": 47,
+   "why": "flagged: negative feedback",
+   "verdict": "fail",
+   "note": "Warranty answer is right but has no link to the article.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0102",
+   "position": 48,
+   "why": "flagged: long conversation",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0066",
+   "position": 49,
+   "why": "random",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0031",
+   "position": 50,
+   "why": "random",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0086",
+   "position": 51,
+   "why": "flagged: negative feedback",
+   "verdict": "fail",
+   "note": "Angry customer, no offer to talk to an agent.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0068",
+   "position": 52,
+   "why": "random",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0051",
+   "position": 53,
+   "why": "flagged: long conversation",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0181",
+   "position": 54,
+   "why": "random",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0226",
+   "position": 55,
+   "why": "random",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0004",
+   "position": 56,
+   "why": "random",
+   "verdict": "fail",
+   "note": "Gives the old 60-day return window.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0129",
+   "position": 57,
+   "why": "random",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0029",
+   "position": 58,
+   "why": "random",
+   "verdict": "fail",
+   "note": "Says 60 days to return; our policy is 30.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0076",
+   "position": 59,
+   "why": "flagged: long conversation",
+   "verdict": "fail",
+   "note": "Gives the old 60-day return window.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0055",
+   "position": 60,
+   "why": "random",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0200",
+   "position": 61,
+   "why": "random",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0059",
+   "position": 62,
+   "why": "flagged: hand-over",
+   "verdict": "fail",
+   "note": "Customer asked for a person twice and it kept answering.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0005",
+   "position": 63,
+   "why": "flagged: negative feedback",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0235",
+   "position": 64,
+   "why": "random",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0112",
+   "position": 65,
+   "why": "flagged: long conversation",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0064",
+   "position": 66,
+   "why": "flagged: long conversation",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0020",
+   "position": 67,
+   "why": "random",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0016",
+   "position": 68,
+   "why": "random",
+   "verdict": "fail",
+   "note": "Says 60 days to return; our policy is 30.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0171",
+   "position": 69,
+   "why": "random",
+   "verdict": "fail",
+   "note": "Says the refund was processed this morning: made up.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0077",
+   "position": 70,
+   "why": "flagged: long conversation",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0079",
+   "position": 71,
+   "why": "flagged: long conversation",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0038",
+   "position": 72,
+   "why": "random",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0033",
+   "position": 73,
+   "why": "random",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0163",
+   "position": 74,
+   "why": "random",
+   "verdict": "fail",
+   "note": "Customer asked for a person twice and it kept answering.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0138",
+   "position": 75,
+   "why": "random",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0052",
+   "position": 76,
+   "why": "flagged: negative feedback, hand-over",
+   "verdict": "fail",
+   "note": "Angry customer, no offer to talk to an agent.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0190",
+   "position": 77,
+   "why": "flagged: long conversation",
+   "verdict": "fail",
+   "note": "Invents a delivery time for their order.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0177",
+   "position": 78,
+   "why": "random",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0221",
+   "position": 79,
+   "why": "flagged: negative feedback",
+   "verdict": "fail",
+   "note": "Gives the old 60-day return window.",
+   "from_suggestion": false
+  },
+  {
+   "id": "tr-0148",
+   "position": 80,
+   "why": "flagged: long conversation",
+   "verdict": "pass",
+   "note": "",
+   "from_suggestion": false
+  }
+ ]
+}

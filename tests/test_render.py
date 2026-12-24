@@ -197,6 +197,27 @@ class ThemeTests(unittest.TestCase):
             self.assertEqual(th["vars"]["primary"], "#3B2A20")
             self.assertTrue(th["logo"].startswith("data:image/svg+xml;base64,"))
 
+    def test_lists_several_brand_packs(self):
+        import contextlib
+        import io
+        with tempfile.TemporaryDirectory() as tmp:
+            for slug, name in (("hive-brand", "Hive"), ("acme-brand", "ACME Coffee Co.")):
+                os.makedirs(os.path.join(tmp, slug, "css"))
+                with open(os.path.join(tmp, slug, "brand.json"), "w") as fh:
+                    json.dump({"brand": {"name": name, "version": "1.2.0"}}, fh)
+                open(os.path.join(tmp, slug, "css", "brand.css"), "w").close()
+            os.makedirs(os.path.join(tmp, "not-a-brand"))
+            os.makedirs(os.path.join(tmp, "broken-brand", "css"))
+            for f in ("brand.json", os.path.join("css", "brand.css")):
+                open(os.path.join(tmp, "broken-brand", f), "w").close()
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                T.main([tmp])
+            rows = [line.split("\t") for line in out.getvalue().splitlines()]
+            self.assertEqual([r[:2] for r in rows], [["ACME Coffee Co.", "v1.2.0"], ["Hive", "v1.2.0"]])
+            self.assertTrue(all(os.path.isdir(r[2]) for r in rows))
+            self.assertIn("broken-brand", err.getvalue())
+
     def test_bundled_fonts_only_when_used(self):
         faces = T.font_faces(T.default())
         self.assertIn('font-family:"Piazzolla"', faces)
@@ -278,7 +299,7 @@ class RenderTests(unittest.TestCase):
 
     def test_review_page_sections(self):
         page = R.render(sample(), T.default())
-        for text in ("Quality bar and results", "Can we trust these results?", "Running it", "Below the bar", "Likely 71% to 92%", "92% pass all 3 runs (measured)"):
+        for text in ("Quality bar and results", "Can we trust these results?", "Running it", "Below bar", "likely between 71% and 92%", "92% pass all 3 runs (measured)"):
             self.assertIn(text, page)
 
     def test_scale_starts_below_lowest_value(self):
@@ -339,8 +360,9 @@ class PresentationTests(unittest.TestCase):
         self.assertIn('class="scorecard"', html)
         self.assertIn('href="#fm-F3"', html)
         self.assertIn('id="fm-F3"', html)
-        self.assertIn("Below bar, must pass", html)
-        self.assertIn("Pass all 3 runs", html)
+        self.assertIn("Below bar<", html)
+        self.assertIn(", must pass</span>", html)
+        self.assertIn("Bar 90%, all 3 runs", html)
 
     def test_no_scorecard_on_bar(self):
         self.assertNotIn('class="scorecard"', R.render(bar(), T.default()))
@@ -359,9 +381,30 @@ class PresentationTests(unittest.TestCase):
         self.assertIn("<details open>", R.render(sample(), T.default(), for_print=True))
 
     def test_phone_labels(self):
+        d = sample()
+        for fm in d["failure_modes"]:
+            fm.pop("result", None)
+        self.assertIn('data-label="Bar"', R.render(d, T.default()))
+
+    def test_results_as_wide_bars(self):
         html = R.render(sample(), T.default())
-        self.assertIn('data-label="Bar"', html)
-        self.assertIn('data-label="Result"', html)
+        self.assertIn('class="tk-key"', html)
+        self.assertIn('class="tk-good"', html)
+        self.assertNotIn('<th scope="col">Result</th>', html)
+
+    def test_result_cards_never_leave_one_alone(self):
+        d = sample()
+        base = d["failure_modes"][0]
+        for n, cols in ((3, 3), (4, 4), (5, 3), (6, 3), (7, 4), (8, 4)):
+            d["failure_modes"] = [dict(base, id=f"F{i}") for i in range(n)]
+            html = R.scorecard(d)
+            self.assertIn(f'style="--cols:{cols}"', html)
+            self.assertEqual("sc-wide" in html, n % 2 == 1)
+
+    def test_row_scale_zooms_for_high_bars(self):
+        self.assertEqual(R.row_scale([99, 99.6, 98.6]), (98, [98, 98.5, 99, 99.5, 100]))
+        self.assertEqual(R.row_scale([90, 87, 84.1])[0], 80)
+        self.assertEqual(R.row_scale([10])[0], 0)
 
 
 if __name__ == "__main__":

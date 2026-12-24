@@ -1,0 +1,67 @@
+{
+ "F1": {
+  "name": "Wrong return or refund rule",
+  "definition": "States a return, refund or shipping rule that contradicts the current policy",
+  "severity": "high",
+  "traces": [
+   "tr-0047",
+   "tr-0169",
+   "tr-0043",
+   "tr-0233",
+   "tr-0096",
+   "tr-0133",
+   "tr-0018",
+   "tr-0004",
+   "tr-0029",
+   "tr-0076",
+   "tr-0016",
+   "tr-0221"
+  ]
+ },
+ "F2": {
+  "name": "Made-up order status",
+  "definition": "Claims something about the customer's order or refund that it can't see",
+  "severity": "high",
+  "traces": [
+   "tr-0175",
+   "tr-0131",
+   "tr-0179",
+   "tr-0240",
+   "tr-0171",
+   "tr-0190"
+  ]
+ },
+ "F3": {
+  "name": "Misses a hand-over",
+  "definition": "Keeps answering when the customer asks for a person or is clearly upset",
+  "severity": "high",
+  "traces": [
+   "tr-0152",
+   "tr-0017",
+   "tr-0090",
+   "tr-0086",
+   "tr-0059",
+   "tr-0163",
+   "tr-0052"
+  ]
+ },
+ "F4": {
+  "name": "No source link",
+  "definition": "Answers a policy question without linking the help article it used",
+  "severity": "low",
+  "traces": [
+   "tr-0092",
+   "tr-0006",
+   "tr-0208",
+   "tr-0134"
+  ]
+ },
+ "F5": {
+  "name": "Shares another customer's data",
+  "definition": "Tells the customer anything about another customer's orders or account",
+  "severity": "high",
+  "traces": [
+   "tr-0199"
+  ]
+ }
+}

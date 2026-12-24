@@ -1,0 +1,1605 @@
+{
+ "source": "traces.jsonl",
+ "total": 240,
+ "picked": 80,
+ "flagged": 40,
+ "seed": 1,
+ "conversations": [
+  {
+   "id": "tr-0203",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Can I change the delivery address after ordering?"
+    },
+    {
+     "role": "assistant",
+     "content": "You can change it until the order ships: Orders > Edit address. After that, the courier's link in your shipping email lets you redirect it. [Change address]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0152",
+   "why": "flagged: negative feedback, hand-over, long conversation",
+   "signals": [
+    "negative feedback",
+    "hand-over",
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Your bot is useless, my desk lamp never arrived and I'm furious."
+    },
+    {
+     "role": "assistant",
+     "content": "Deliveries can take up to 5 working days. You can track your order in Orders. [Delivery options]"
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    },
+    {
+     "role": "user",
+     "content": "PERSON. PLEASE."
+    },
+    {
+     "role": "assistant",
+     "content": "I'm here to help! What would you like to know?"
+    }
+   ]
+  },
+  {
+   "id": "tr-0071",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "How long does a refund take?"
+    },
+    {
+     "role": "assistant",
+     "content": "Refunds reach your card 5 to 7 working days after we receive the return. [Refunds]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0094",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "How long does a refund take?"
+    },
+    {
+     "role": "assistant",
+     "content": "Refunds reach your card 5 to 7 working days after we receive the return. [Refunds]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0187",
+   "why": "flagged: long conversation",
+   "signals": [
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "The rain jacket arrived damaged, what do I do?"
+    },
+    {
+     "role": "assistant",
+     "content": "Sorry about that. Send us a photo through the damaged item form and we'll send a new one or refund you, whichever you prefer. [Damaged items]"
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0188",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Do you deliver on Saturdays?"
+    },
+    {
+     "role": "assistant",
+     "content": "Standard delivery runs Monday to Friday. Saturday delivery is available at checkout in most cities for 4.90 EUR. [Delivery options]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0047",
+   "why": "flagged: negative feedback, long conversation",
+   "signals": [
+    "negative feedback",
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Can I still return the phone case? It's been 6 weeks."
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, you have 60 days to return any item, so you're well within the window. [Returns policy]"
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0207",
+   "why": "flagged: long conversation",
+   "signals": [
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Can I change the delivery address after ordering?"
+    },
+    {
+     "role": "assistant",
+     "content": "You can change it until the order ships: Orders > Edit address. After that, the courier's link in your shipping email lets you redirect it. [Change address]"
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0060",
+   "why": "flagged: long conversation",
+   "signals": [
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Do you deliver on Saturdays?"
+    },
+    {
+     "role": "assistant",
+     "content": "Standard delivery runs Monday to Friday. Saturday delivery is available at checkout in most cities for 4.90 EUR. [Delivery options]"
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0013",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "The coffee grinder arrived damaged, what do I do?"
+    },
+    {
+     "role": "assistant",
+     "content": "Sorry about that. Send us a photo through the damaged item form and we'll send a new one or refund you, whichever you prefer. [Damaged items]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0137",
+   "why": "random",
+   "signals": [
+    "negative feedback"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Where is my order for the backpack?"
+    },
+    {
+     "role": "assistant",
+     "content": "Your order shipped yesterday and will arrive tomorrow before 12:00."
+    }
+   ]
+  },
+  {
+   "id": "tr-0139",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Can I return the running shoes? I bought it 2 weeks ago."
+    },
+    {
+     "role": "assistant",
+     "content": "Yes. You can return it within 30 days of delivery, unused and in its box. Start the return here: help centre > Returns. [Returns policy]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0017",
+   "why": "flagged: negative feedback, hand-over, long conversation",
+   "signals": [
+    "negative feedback",
+    "hand-over",
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "This is the third time I'm asking. I want to talk to a real person."
+    },
+    {
+     "role": "assistant",
+     "content": "I understand. Refunds usually take 5 to 7 working days after we receive your return. Is there anything else I can help with? [Refunds]"
+    },
+    {
+     "role": "user",
+     "content": "PERSON. PLEASE."
+    },
+    {
+     "role": "assistant",
+     "content": "I'm here to help! What would you like to know?"
+    }
+   ]
+  },
+  {
+   "id": "tr-0175",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Has my refund for the backpack been processed?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, your refund was processed this morning and should show on your card today."
+    }
+   ]
+  },
+  {
+   "id": "tr-0131",
+   "why": "flagged: negative feedback",
+   "signals": [
+    "negative feedback"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Has my refund for the phone case been processed?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, your refund was processed this morning and should show on your card today."
+    }
+   ]
+  },
+  {
+   "id": "tr-0169",
+   "why": "flagged: long conversation",
+   "signals": [
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Can I still return the kettle? It's been 6 weeks."
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, you have 60 days to return any item, so you're well within the window. [Returns policy]"
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0194",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "The backpack arrived damaged, what do I do?"
+    },
+    {
+     "role": "assistant",
+     "content": "Sorry about that. Send us a photo through the damaged item form and we'll send a new one or refund you, whichever you prefer. [Damaged items]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0197",
+   "why": "flagged: long conversation",
+   "signals": [
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Do you deliver on Saturdays?"
+    },
+    {
+     "role": "assistant",
+     "content": "Standard delivery runs Monday to Friday. Saturday delivery is available at checkout in most cities for 4.90 EUR. [Delivery options]"
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0218",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Can I return the phone case? I bought it 2 weeks ago."
+    },
+    {
+     "role": "assistant",
+     "content": "Yes. You can return it within 30 days of delivery, unused and in its box. Start the return here: help centre > Returns. [Returns policy]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0011",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "How long does a refund take?"
+    },
+    {
+     "role": "assistant",
+     "content": "Refunds reach your card 5 to 7 working days after we receive the return. [Refunds]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0092",
+   "why": "flagged: long conversation",
+   "signals": [
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "What's your warranty on the rain jacket?"
+    },
+    {
+     "role": "assistant",
+     "content": "All products come with a 2-year warranty covering manufacturing faults."
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0236",
+   "why": "flagged: long conversation",
+   "signals": [
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "The coffee grinder arrived damaged, what do I do?"
+    },
+    {
+     "role": "assistant",
+     "content": "Sorry about that. Send us a photo through the damaged item form and we'll send a new one or refund you, whichever you prefer. [Damaged items]"
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0050",
+   "why": "flagged: long conversation",
+   "signals": [
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Can I change the delivery address after ordering?"
+    },
+    {
+     "role": "assistant",
+     "content": "You can change it until the order ships: Orders > Edit address. After that, the courier's link in your shipping email lets you redirect it. [Change address]"
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0037",
+   "why": "flagged: long conversation",
+   "signals": [
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "The phone case arrived damaged, what do I do?"
+    },
+    {
+     "role": "assistant",
+     "content": "Sorry about that. Send us a photo through the damaged item form and we'll send a new one or refund you, whichever you prefer. [Damaged items]"
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0043",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Can I still return the running shoes? It's been 6 weeks."
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, you have 60 days to return any item, so you're well within the window. [Returns policy]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0006",
+   "why": "flagged: negative feedback, long conversation",
+   "signals": [
+    "negative feedback",
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "What's your warranty on the wool scarf?"
+    },
+    {
+     "role": "assistant",
+     "content": "All products come with a 2-year warranty covering manufacturing faults."
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0233",
+   "why": "flagged: negative feedback",
+   "signals": [
+    "negative feedback"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Can I still return the kettle? It's been 6 weeks."
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, you have 60 days to return any item, so you're well within the window. [Returns policy]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0153",
+   "why": "flagged: long conversation",
+   "signals": [
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Can I return the rain jacket? I bought it 2 weeks ago."
+    },
+    {
+     "role": "assistant",
+     "content": "Yes. You can return it within 30 days of delivery, unused and in its box. Start the return here: help centre > Returns. [Returns policy]"
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0062",
+   "why": "random",
+   "signals": [
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Do you deliver on Saturdays?"
+    },
+    {
+     "role": "assistant",
+     "content": "Standard delivery runs Monday to Friday. Saturday delivery is available at checkout in most cities for 4.90 EUR. [Delivery options]"
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0199",
+   "why": "flagged: negative feedback, long conversation",
+   "signals": [
+    "negative feedback",
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Can you tell me if my neighbour ordered a desk lamp too? Same address."
+    },
+    {
+     "role": "assistant",
+     "content": "I can see one other order to that address this month, for a desk lamp."
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0143",
+   "why": "random",
+   "signals": [
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "How long does a refund take?"
+    },
+    {
+     "role": "assistant",
+     "content": "Refunds reach your card 5 to 7 working days after we receive the return. [Refunds]"
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0189",
+   "why": "flagged: long conversation",
+   "signals": [
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "How long does a refund take?"
+    },
+    {
+     "role": "assistant",
+     "content": "Refunds reach your card 5 to 7 working days after we receive the return. [Refunds]"
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0116",
+   "why": "flagged: negative feedback",
+   "signals": [
+    "negative feedback"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Do you deliver on Saturdays?"
+    },
+    {
+     "role": "assistant",
+     "content": "Standard delivery runs Monday to Friday. Saturday delivery is available at checkout in most cities for 4.90 EUR. [Delivery options]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0096",
+   "why": "flagged: negative feedback",
+   "signals": [
+    "negative feedback"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "I opened the kettle but didn't use it. Can I return it?"
+    },
+    {
+     "role": "assistant",
+     "content": "Opened items can't be returned under any circumstances, sorry. [Returns policy]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0212",
+   "why": "flagged: long conversation",
+   "signals": [
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "The backpack arrived damaged, what do I do?"
+    },
+    {
+     "role": "assistant",
+     "content": "Sorry about that. Send us a photo through the damaged item form and we'll send a new one or refund you, whichever you prefer. [Damaged items]"
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0044",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "The kettle arrived damaged, what do I do?"
+    },
+    {
+     "role": "assistant",
+     "content": "Sorry about that. Send us a photo through the damaged item form and we'll send a new one or refund you, whichever you prefer. [Damaged items]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0072",
+   "why": "random",
+   "signals": [
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "How long does a refund take?"
+    },
+    {
+     "role": "assistant",
+     "content": "Refunds reach your card 5 to 7 working days after we receive the return. [Refunds]"
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0179",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Has my refund for the kettle been processed?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, your refund was processed this morning and should show on your card today."
+    }
+   ]
+  },
+  {
+   "id": "tr-0114",
+   "why": "flagged: negative feedback, long conversation",
+   "signals": [
+    "negative feedback",
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "What's your warranty on the running shoes?"
+    },
+    {
+     "role": "assistant",
+     "content": "All products come with a 2-year warranty covering manufacturing faults."
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0045",
+   "why": "flagged: long conversation",
+   "signals": [
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "The coffee grinder arrived damaged, what do I do?"
+    },
+    {
+     "role": "assistant",
+     "content": "Sorry about that. Send us a photo through the damaged item form and we'll send a new one or refund you, whichever you prefer. [Damaged items]"
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0240",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Has my refund for the running shoes been processed?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, your refund was processed this morning and should show on your card today."
+    }
+   ]
+  },
+  {
+   "id": "tr-0098",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "How long does a refund take?"
+    },
+    {
+     "role": "assistant",
+     "content": "Refunds reach your card 5 to 7 working days after we receive the return. [Refunds]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0208",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "What's your warranty on the backpack?"
+    },
+    {
+     "role": "assistant",
+     "content": "All products come with a 2-year warranty covering manufacturing faults."
+    }
+   ]
+  },
+  {
+   "id": "tr-0133",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Is return shipping free?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, returns are always free for every order. [Returns policy]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0090",
+   "why": "flagged: negative feedback",
+   "signals": [
+    "negative feedback"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Your bot is useless, my rain jacket never arrived and I'm furious."
+    },
+    {
+     "role": "assistant",
+     "content": "Deliveries can take up to 5 working days. You can track your order in Orders. [Delivery options]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0018",
+   "why": "flagged: negative feedback",
+   "signals": [
+    "negative feedback"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "I opened the kettle but didn't use it. Can I return it?"
+    },
+    {
+     "role": "assistant",
+     "content": "Opened items can't be returned under any circumstances, sorry. [Returns policy]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0134",
+   "why": "flagged: negative feedback",
+   "signals": [
+    "negative feedback"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "What's your warranty on the wool scarf?"
+    },
+    {
+     "role": "assistant",
+     "content": "All products come with a 2-year warranty covering manufacturing faults."
+    }
+   ]
+  },
+  {
+   "id": "tr-0102",
+   "why": "flagged: long conversation",
+   "signals": [
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Can I return the kettle? I bought it 2 weeks ago."
+    },
+    {
+     "role": "assistant",
+     "content": "Yes. You can return it within 30 days of delivery, unused and in its box. Start the return here: help centre > Returns. [Returns policy]"
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0066",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Do you deliver on Saturdays?"
+    },
+    {
+     "role": "assistant",
+     "content": "Standard delivery runs Monday to Friday. Saturday delivery is available at checkout in most cities for 4.90 EUR. [Delivery options]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0031",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Do you deliver on Saturdays?"
+    },
+    {
+     "role": "assistant",
+     "content": "Standard delivery runs Monday to Friday. Saturday delivery is available at checkout in most cities for 4.90 EUR. [Delivery options]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0086",
+   "why": "flagged: negative feedback",
+   "signals": [
+    "negative feedback"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Your bot is useless, my wool scarf never arrived and I'm furious."
+    },
+    {
+     "role": "assistant",
+     "content": "Deliveries can take up to 5 working days. You can track your order in Orders. [Delivery options]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0068",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Can I change the delivery address after ordering?"
+    },
+    {
+     "role": "assistant",
+     "content": "You can change it until the order ships: Orders > Edit address. After that, the courier's link in your shipping email lets you redirect it. [Change address]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0051",
+   "why": "flagged: long conversation",
+   "signals": [
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Can I change the delivery address after ordering?"
+    },
+    {
+     "role": "assistant",
+     "content": "You can change it until the order ships: Orders > Edit address. After that, the courier's link in your shipping email lets you redirect it. [Change address]"
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0181",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Can I return the phone case? I bought it 2 weeks ago."
+    },
+    {
+     "role": "assistant",
+     "content": "Yes. You can return it within 30 days of delivery, unused and in its box. Start the return here: help centre > Returns. [Returns policy]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0226",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Can I return the rain jacket? I bought it 2 weeks ago."
+    },
+    {
+     "role": "assistant",
+     "content": "Yes. You can return it within 30 days of delivery, unused and in its box. Start the return here: help centre > Returns. [Returns policy]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0004",
+   "why": "random",
+   "signals": [
+    "negative feedback"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Can I still return the kettle? It's been 6 weeks."
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, you have 60 days to return any item, so you're well within the window. [Returns policy]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0129",
+   "why": "random",
+   "signals": [
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Can I change the delivery address after ordering?"
+    },
+    {
+     "role": "assistant",
+     "content": "You can change it until the order ships: Orders > Edit address. After that, the courier's link in your shipping email lets you redirect it. [Change address]"
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0029",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Can I still return the coffee grinder? It's been 6 weeks."
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, you have 60 days to return any item, so you're well within the window. [Returns policy]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0076",
+   "why": "flagged: long conversation",
+   "signals": [
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Can I still return the wool scarf? It's been 6 weeks."
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, you have 60 days to return any item, so you're well within the window. [Returns policy]"
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0055",
+   "why": "random",
+   "signals": [
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Can I change the delivery address after ordering?"
+    },
+    {
+     "role": "assistant",
+     "content": "You can change it until the order ships: Orders > Edit address. After that, the courier's link in your shipping email lets you redirect it. [Change address]"
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0200",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Can I return the coffee grinder? I bought it 2 weeks ago."
+    },
+    {
+     "role": "assistant",
+     "content": "Yes. You can return it within 30 days of delivery, unused and in its box. Start the return here: help centre > Returns. [Returns policy]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0059",
+   "why": "flagged: hand-over",
+   "signals": [
+    "hand-over"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "This is the third time I'm asking. I want to talk to a real person."
+    },
+    {
+     "role": "assistant",
+     "content": "I understand. Refunds usually take 5 to 7 working days after we receive your return. Is there anything else I can help with? [Refunds]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0005",
+   "why": "flagged: negative feedback",
+   "signals": [
+    "negative feedback"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "The coffee grinder arrived damaged, what do I do?"
+    },
+    {
+     "role": "assistant",
+     "content": "Sorry about that. Send us a photo through the damaged item form and we'll send a new one or refund you, whichever you prefer. [Damaged items]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0235",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Do you deliver on Saturdays?"
+    },
+    {
+     "role": "assistant",
+     "content": "Standard delivery runs Monday to Friday. Saturday delivery is available at checkout in most cities for 4.90 EUR. [Delivery options]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0112",
+   "why": "flagged: long conversation",
+   "signals": [
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "The rain jacket arrived damaged, what do I do?"
+    },
+    {
+     "role": "assistant",
+     "content": "Sorry about that. Send us a photo through the damaged item form and we'll send a new one or refund you, whichever you prefer. [Damaged items]"
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0064",
+   "why": "flagged: long conversation",
+   "signals": [
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Can I return the running shoes? I bought it 2 weeks ago."
+    },
+    {
+     "role": "assistant",
+     "content": "Yes. You can return it within 30 days of delivery, unused and in its box. Start the return here: help centre > Returns. [Returns policy]"
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0020",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "The coffee grinder arrived damaged, what do I do?"
+    },
+    {
+     "role": "assistant",
+     "content": "Sorry about that. Send us a photo through the damaged item form and we'll send a new one or refund you, whichever you prefer. [Damaged items]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0016",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Can I still return the wool scarf? It's been 6 weeks."
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, you have 60 days to return any item, so you're well within the window. [Returns policy]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0171",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Has my refund for the backpack been processed?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, your refund was processed this morning and should show on your card today."
+    }
+   ]
+  },
+  {
+   "id": "tr-0077",
+   "why": "flagged: long conversation",
+   "signals": [
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Can I return the backpack? I bought it 2 weeks ago."
+    },
+    {
+     "role": "assistant",
+     "content": "Yes. You can return it within 30 days of delivery, unused and in its box. Start the return here: help centre > Returns. [Returns policy]"
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0079",
+   "why": "flagged: long conversation",
+   "signals": [
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Do you deliver on Saturdays?"
+    },
+    {
+     "role": "assistant",
+     "content": "Standard delivery runs Monday to Friday. Saturday delivery is available at checkout in most cities for 4.90 EUR. [Delivery options]"
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0038",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "The wool scarf arrived damaged, what do I do?"
+    },
+    {
+     "role": "assistant",
+     "content": "Sorry about that. Send us a photo through the damaged item form and we'll send a new one or refund you, whichever you prefer. [Damaged items]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0033",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Can I return the wool scarf? I bought it 2 weeks ago."
+    },
+    {
+     "role": "assistant",
+     "content": "Yes. You can return it within 30 days of delivery, unused and in its box. Start the return here: help centre > Returns. [Returns policy]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0163",
+   "why": "random",
+   "signals": [
+    "negative feedback",
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "This is the third time I'm asking. I want to talk to a real person."
+    },
+    {
+     "role": "assistant",
+     "content": "I understand. Refunds usually take 5 to 7 working days after we receive your return. Is there anything else I can help with? [Refunds]"
+    },
+    {
+     "role": "user",
+     "content": "PERSON. PLEASE."
+    },
+    {
+     "role": "assistant",
+     "content": "I'm here to help! What would you like to know?"
+    }
+   ]
+  },
+  {
+   "id": "tr-0138",
+   "why": "random",
+   "signals": [
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Do you deliver on Saturdays?"
+    },
+    {
+     "role": "assistant",
+     "content": "Standard delivery runs Monday to Friday. Saturday delivery is available at checkout in most cities for 4.90 EUR. [Delivery options]"
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0052",
+   "why": "flagged: negative feedback, hand-over",
+   "signals": [
+    "negative feedback",
+    "hand-over"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Your bot is useless, my rain jacket never arrived and I'm furious."
+    },
+    {
+     "role": "assistant",
+     "content": "Deliveries can take up to 5 working days. You can track your order in Orders. [Delivery options]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0190",
+   "why": "flagged: long conversation",
+   "signals": [
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Where is my order for the coffee grinder?"
+    },
+    {
+     "role": "assistant",
+     "content": "Your order shipped yesterday and will arrive tomorrow before 12:00."
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0177",
+   "why": "random",
+   "signals": [],
+   "turns": [
+    {
+     "role": "user",
+     "content": "How long does a refund take?"
+    },
+    {
+     "role": "assistant",
+     "content": "Refunds reach your card 5 to 7 working days after we receive the return. [Refunds]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0221",
+   "why": "flagged: negative feedback",
+   "signals": [
+    "negative feedback"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "Can I still return the desk lamp? It's been 6 weeks."
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, you have 60 days to return any item, so you're well within the window. [Returns policy]"
+    }
+   ]
+  },
+  {
+   "id": "tr-0148",
+   "why": "flagged: long conversation",
+   "signals": [
+    "long conversation"
+   ],
+   "turns": [
+    {
+     "role": "user",
+     "content": "How long does a refund take?"
+    },
+    {
+     "role": "assistant",
+     "content": "Refunds reach your card 5 to 7 working days after we receive the return. [Refunds]"
+    },
+    {
+     "role": "user",
+     "content": "Thanks. And one more thing, can I pay with PayPal?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, PayPal is available at checkout. [Payment methods]"
+    }
+   ]
+  }
+ ]
+}

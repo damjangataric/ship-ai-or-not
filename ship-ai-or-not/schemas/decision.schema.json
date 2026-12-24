@@ -2,22 +2,28 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/damjangataric/ship-ai-or-not/schemas/decision.schema.json",
   "title": "ship-ai-or-not decision",
-  "description": "Saved state of an ship-ai-or-not run: a quality bar (mode bar) or a readiness review (mode review). scripts/decision.py checks the same rules plus cross-references (evidence ids, all eight trust checks in a review, call-specific fields).",
+  "description": "Saved state of an ship-ai-or-not run: an error analysis (mode analysis), a quality bar (mode bar) or a readiness review (mode review). scripts/decision.py checks the same rules plus cross-references (evidence ids, all eight trust checks in a review, call-specific fields).",
   "type": "object",
   "required": ["title", "feature", "question", "mode", "date", "stakes", "failure_modes"],
   "properties": {
     "schema_version": {"const": "1"},
+    "file_version": {
+      "type": "object",
+      "description": "Written by scripts/render.py: the version in the downloaded files' names. Don't edit.",
+      "properties": {"number": {"type": "integer", "minimum": 1}, "fingerprint": {"type": "string"}}
+    },
     "title": {"type": "string"},
+    "company": {"type": "string", "description": "The user's company, as it should stand on the page. Shown only in the Alpine look, with its initials."},
     "feature": {"type": "string", "description": "The AI feature's name"},
     "question": {"type": "string"},
-    "mode": {"enum": ["bar", "review"]},
+    "mode": {"enum": ["analysis", "bar", "review"]},
     "status": {"enum": ["draft", "final"], "default": "draft"},
     "date": {"type": "string", "format": "date"},
     "decide_by": {"type": "string", "format": "date"},
     "decider": {"type": "string"},
     "prepared_by": {"type": "string"},
     "lang": {"type": "string", "default": "en"},
-    "summary": {"type": "string", "description": "Bar mode: one sentence on the bar. The page writes a default."},
+    "summary": {"type": "string", "description": "Bar and analysis modes: one sentence on the bar or the findings. The page writes a default."},
     "skipped": {"type": "array", "items": {"type": "string"}, "description": "Fields the user chose to skip. They must stay empty."},
     "stakes": {
       "type": "object", "required": ["text"],
@@ -33,7 +39,10 @@
       "properties": {
         "set_on": {"type": "string", "format": "date"},
         "before_results": {"type": "boolean", "description": "Was the bar agreed before anyone saw results?"},
-        "judge": {"type": "string", "description": "The one person who judges what good looks like"}
+        "judge": {"type": "string", "description": "The one person who judges what good looks like; not the person who decides"},
+        "agreed_by": {"type": "string", "description": "Who agreed the bar. Until they have, the page calls it a draft"},
+        "agreed_on": {"type": "string", "format": "date"},
+        "planned_cases": {"type": "integer", "minimum": 1, "description": "Cases the planned test will check, for every failure mode that has no planned_cases of its own"}
       }
     },
     "verdict": {
@@ -57,18 +66,39 @@
       }
     },
     "warnings": {"type": "array", "items": {"type": "string"}},
+    "analysis": {
+      "type": "object", "required": ["source", "reviewer", "reviewed", "failed"],
+      "description": "Error analysis (mode analysis): what was read, by whom, and what was found",
+      "properties": {
+        "source": {"type": "string"}, "sampled": {"type": "string"}, "reviewer": {"type": "string"},
+        "reviewed": {"type": "integer", "minimum": 1}, "failed": {"type": "integer", "minimum": 0},
+        "skipped": {"type": "integer", "minimum": 0}, "random_reviewed": {"type": "integer", "minimum": 0},
+        "from_suggestion": {"type": "integer", "minimum": 0},
+        "last_new_at": {"type": "integer", "minimum": 1, "description": "Position of the conversation that showed the last new failure mode"},
+        "evidence": {"$ref": "#/$defs/ids"}
+      }
+    },
     "failure_modes": {
       "type": "array", "minItems": 1, "maxItems": 10,
       "items": {
-        "type": "object", "required": ["id", "name", "definition", "check", "target"],
+        "type": "object", "required": ["id", "name", "definition"],
         "properties": {
           "id": {"type": "string"}, "name": {"type": "string"}, "definition": {"type": "string"},
           "must_pass": {"type": "boolean"},
           "check": {"enum": ["code", "llm-judge", "human", "mixed"]},
           "checked_by": {"type": "string"},
-          "target": {"type": "number", "minimum": 0, "maximum": 100, "description": "Pass rate needed before launch"},
+          "target": {"type": "number", "minimum": 0, "maximum": 100, "description": "Pass rate needed before launch (a suggested bar in an error analysis)"},
           "every_time": {"type": "integer", "minimum": 1, "description": "Runs in a row that must all pass (pass^k)"},
+          "planned_cases": {"type": "integer", "minimum": 1, "description": "Cases the planned test will check for this failure mode, before results exist"},
           "evidence": {"$ref": "#/$defs/ids"},
+          "count": {"type": "integer", "minimum": 0, "description": "Error analysis: conversations that failed this way, each counted once under its first failure"},
+          "random_count": {"type": "integer", "minimum": 0, "description": "Error analysis: how many of those were picked at random"},
+          "severity": {"enum": ["low", "medium", "high"], "description": "Error analysis: how much it hurts the user when it happens"},
+          "examples": {
+            "type": "array",
+            "items": {"type": "object", "required": ["trace", "quote"],
+                      "properties": {"trace": {"type": "string"}, "quote": {"type": "string"}, "asked": {"type": "string"}}}
+          },
           "result": {
             "type": "object", "required": ["pass_rate", "cases"],
             "properties": {
@@ -122,7 +152,17 @@
         }
       }
     },
-    "gaps": {"type": "array", "items": {"type": "string"}},
+    "gaps": {
+      "type": "array",
+      "items": {"oneOf": [{"type": "string"}, {"type": "object", "required": ["text"], "properties": {
+        "text": {"type": "string"}, "who": {"type": "string", "description": "Who can answer it"}, "by": {"type": "string", "format": "date"}}}]}
+    },
+    "deadlines": {
+      "type": "array", "description": "Dates that bind the launch (a legal deadline, a contract). Passed or due before decide_by, they go to the top of the page",
+      "items": {"type": "object", "required": ["what", "date"], "properties": {"what": {"type": "string"}, "date": {"type": "string", "format": "date"}, "evidence": {"$ref": "#/$defs/ids"}}}
+    },
+    "changes": {"type": "array", "items": {"type": "string"}, "description": "What changed since the last version, in 2-4 short lines. Shown from version 2 on"},
+    "open_questions": {"enum": ["later", "no", "done"], "description": "What the user said to \"Go through what's still open?\": ask later, no, or done (gone through). Not shown on the page."},
     "assumptions": {
       "type": "array",
       "items": {"oneOf": [{"type": "string"}, {"type": "object", "required": ["text"], "properties": {"text": {"type": "string"}, "by": {"type": "string"}}}]}

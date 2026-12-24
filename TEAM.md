@@ -14,11 +14,13 @@ Pick one:
 ## Make the pages look like your company
 If your team has a brand pack made with [brand-system](https://github.com/damjangataric/brand-system) (a skill named `<company>-brand`), install it too. ship-ai-or-not finds it and offers your colours, fonts and logo.
 
+**More than one brand?** Install a pack for each. ship-ai-or-not shows them as choices. To set a default, write "Use the <Company> brand unless I name another" in your Claude settings under Instructions, or name a client's brand in that project's instructions. Your default comes first in the list.
+
 ## Use it well
 - **Set the bar first.** Agree what good enough means before anyone shows numbers. A bar set afterwards shows a warning on the page.
 - **Bring real failures.** Support tickets, prototype reviews, examples you'd be embarrassed by. They make the best failure modes.
 - **Bring the results split by failure mode,** with case counts, and say how each was graded. An export from your eval platform is ideal.
-- **Share the page, not the chat.** Keep `decision.json` with it, so the review can be repeated after fixes.
+- **Share the page, not the chat.** Keep the `.json` with the same name and version next to it, so the review can be repeated after fixes.
 
 ## Good to know
 - Results graded by an AI judge count fully only once someone has checked the judge against people.

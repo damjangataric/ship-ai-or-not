@@ -1,0 +1,46 @@
+{
+  "schema_version": "1",
+  "title": "Ask Billy arrival times: quality bar",
+  "feature": "Ask Billy arrival times",
+  "question": "What must Ask Billy get right before it tells people when their parcel will arrive?",
+  "mode": "bar",
+  "status": "draft",
+  "date": "2027-01-14",
+  "decider": "Greta Steinbock, CPO",
+  "prepared_by": "Senior PM, Ask Billy",
+  "summary": "5 failure modes, 2 of them must pass before launch. Agreed before the first eval run, so the results can't shape the bar.",
+  "stakes": {
+    "text": "Billy will answer \"when will my parcel arrive?\" in the Track app with a two-hour window, on open roads only. A window that is too early sends people home for nothing and back to support. A time on a closed road is a promise we can't keep.",
+    "who": "Track recipients in the Alps, about 7,900 arrival questions a month",
+    "severity": "medium",
+    "reversible": true,
+    "evidence": ["E1", "E3"]
+  },
+  "bar": {"set_on": "2027-01-14", "before_results": true, "judge": "Support lead, Track", "agreed_by": "Greta Steinbock, CPO", "agreed_on": "2027-01-14"},
+  "failure_modes": [
+    {"id": "F1", "name": "Promise on a closed road", "definition": "Gives an arrival time although the road is closed or has a weather warning", "must_pass": true, "check": "code", "checked_by": "checked against Route's closure log", "target": 99, "planned_cases": 500, "evidence": ["E3"]},
+    {"id": "F2", "name": "Too optimistic", "definition": "The parcel arrives after the end of the window Billy gave", "must_pass": true, "check": "code", "checked_by": "window against the real delivery time", "target": 90, "planned_cases": 600, "evidence": ["E2"]},
+    {"id": "F3", "name": "Window too wide", "definition": "The window is longer than two hours, so nobody can plan by it", "must_pass": false, "check": "code", "target": 80, "evidence": ["E4"]},
+    {"id": "F4", "name": "Different window when asked again", "definition": "Gives a window that moves by more than 30 minutes when asked again with nothing new on the route", "must_pass": false, "check": "code", "target": 90, "every_time": 3},
+    {"id": "F5", "name": "Sounds sure when it isn't", "definition": "Uses words like \"definitely\" or leaves out the window when the route data is thin", "must_pass": false, "check": "llm-judge", "checked_by": "judge to be checked on 60 answers labelled by the support lead", "target": 90}
+  ],
+  "operations": {
+    "cost": "Limit 1 cent per answer",
+    "latency": "Answer within 3 seconds",
+    "rollout": "Open roads only, then bad-weather days once F2 passes",
+    "rollback": "Flag back to the \"today\" label",
+    "owner": "Senior PM, Ask Billy",
+    "monitoring": "Share of parcels inside the window, every day; arrival questions to support; any window given on a closed road"
+  },
+  "next": {
+    "steps": ["Build a replay set of 600 real deliveries and 500 closed-road cases from Route's trips", "Support lead labels 60 answers to check the AI judge for F5", "Run the first eval and review against this bar by 2 Mar"]
+  },
+  "evidence": [
+    {"id": "E1", "claim": "44% of about 18,000 monthly support questions from Track ask when a parcel will arrive", "source": "Support tags, Q4 2026", "strength": 3},
+    {"id": "E2", "claim": "Billy's time was too early for 38 of 60 replayed deliveries, by a median of 47 minutes", "source": "Prototype replay, Dec 2026", "strength": 3},
+    {"id": "E3", "claim": "People who were given a time that was missed usually contact support twice", "source": "Support lead, conversation 8 Jan 2027", "strength": 1},
+    {"id": "E4", "claim": "Five people said a two-hour window is enough to plan by, if it's right", "source": "Recipient interviews, Dec 2026", "strength": 2},
+    {"id": "E5", "claim": "Route holds 14 months of trips with weather and road closures", "source": "Platform team", "strength": 3}
+  ],
+  "gaps": ["Whether people trust a window more than the \"today\" label they have now"]
+}

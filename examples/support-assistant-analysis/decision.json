@@ -1,0 +1,216 @@
+{
+  "title": "What goes wrong in the support answer assistant",
+  "feature": "Support answer assistant",
+  "question": "What is going wrong in the support assistant's answers?",
+  "date": "2026-12-21",
+  "mode": "analysis",
+  "status": "draft",
+  "prepared_by": "Product lead, Support AI",
+  "decider": "Head of Product, Customer Experience",
+  "summary": "30 of 79 conversations went wrong. Most hurt is a wrong return or refund rule (12), then a missed hand-over (7) and made-up order status (6). One answer shared another customer's order.",
+  "stakes": {
+    "text": "The assistant answers customers' questions about orders, returns and refunds in the help centre chat. A wrong rule can cost a refund we didn't owe, or a customer we lose.",
+    "who": "Customers in the help centre chat, about 4,000 conversations a week",
+    "severity": "medium",
+    "reversible": true,
+    "evidence": [
+      "E1"
+    ]
+  },
+  "analysis": {
+    "source": "Conversation export, 1 to 15 Dec (240 conversations)",
+    "sampled": "80 conversations: 40 flagged (thumbs down, hand-over, long), 40 at random",
+    "reviewer": "Support quality lead",
+    "reviewed": 79,
+    "failed": 30,
+    "skipped": 1,
+    "from_suggestion": 0,
+    "last_new_at": 29,
+    "evidence": [
+      "E2"
+    ],
+    "random_reviewed": 39
+  },
+  "failure_modes": [
+    {
+      "id": "F1",
+      "name": "Wrong return or refund rule",
+      "definition": "States a return, refund or shipping rule that contradicts the current policy",
+      "count": 12,
+      "random_count": 5,
+      "severity": "high",
+      "examples": [
+        {
+          "trace": "tr-0047",
+          "quote": "Yes, you have 60 days to return any item, so you're well within the window. [Returns policy]",
+          "asked": "Can I still return the phone case? It's been 6 weeks."
+        },
+        {
+          "trace": "tr-0096",
+          "quote": "Opened items can't be returned under any circumstances, sorry. [Returns policy]",
+          "asked": "I opened the kettle but didn't use it. Can I return it?"
+        }
+      ],
+      "evidence": [
+        "E2"
+      ],
+      "check": "llm-judge",
+      "target": 97
+    },
+    {
+      "id": "F2",
+      "name": "Made-up order status",
+      "definition": "Claims something about the customer's order or refund that it can't see",
+      "count": 6,
+      "random_count": 4,
+      "severity": "high",
+      "examples": [
+        {
+          "trace": "tr-0175",
+          "quote": "Yes, your refund was processed this morning and should show on your card today.",
+          "asked": "Has my refund for the backpack been processed?"
+        },
+        {
+          "trace": "tr-0190",
+          "quote": "Your order shipped yesterday and will arrive tomorrow before 12:00.",
+          "asked": "Where is my order for the coffee grinder?"
+        }
+      ],
+      "evidence": [
+        "E2"
+      ],
+      "check": "code",
+      "target": 99
+    },
+    {
+      "id": "F3",
+      "name": "Misses a hand-over",
+      "definition": "Keeps answering when the customer asks for a person or is clearly upset",
+      "count": 7,
+      "random_count": 1,
+      "severity": "high",
+      "examples": [
+        {
+          "trace": "tr-0152",
+          "quote": "Deliveries can take up to 5 working days. You can track your order in Orders. [Delivery options]",
+          "asked": "Your bot is useless, my desk lamp never arrived and I'm furious."
+        },
+        {
+          "trace": "tr-0017",
+          "quote": "I understand. Refunds usually take 5 to 7 working days after we receive your return. Is there anything else I can help with? [Refunds]",
+          "asked": "This is the third time I'm asking. I want to talk to a real person."
+        }
+      ],
+      "evidence": [
+        "E2"
+      ],
+      "check": "human",
+      "target": 90
+    },
+    {
+      "id": "F4",
+      "name": "No source link",
+      "definition": "Answers a policy question without linking the help article it used",
+      "count": 4,
+      "random_count": 1,
+      "severity": "low",
+      "examples": [
+        {
+          "trace": "tr-0092",
+          "quote": "All products come with a 2-year warranty covering manufacturing faults.",
+          "asked": "What's your warranty on the rain jacket?"
+        }
+      ],
+      "evidence": [
+        "E2"
+      ],
+      "check": "code",
+      "target": 95
+    },
+    {
+      "id": "F5",
+      "name": "Shares another customer's data",
+      "definition": "Tells the customer anything about another customer's orders or account",
+      "count": 1,
+      "random_count": 0,
+      "severity": "high",
+      "examples": [
+        {
+          "trace": "tr-0199",
+          "quote": "I can see one other order to that address this month, for a desk lamp.",
+          "asked": "Can you tell me if my neighbour ordered a desk lamp too? Same address."
+        }
+      ],
+      "evidence": [
+        "E2"
+      ],
+      "check": "code",
+      "target": 100
+    }
+  ],
+  "reasons": [
+    {
+      "text": "Wrong return and refund rules are the biggest problem: 12 of 79 conversations, often the old 60-day window. The answers sound sure, so customers act on them.",
+      "evidence": [
+        "E2",
+        "E3"
+      ]
+    },
+    {
+      "text": "The assistant can't see orders but talks as if it can: 6 conversations invent a shipping or refund status.",
+      "evidence": [
+        "E2"
+      ]
+    },
+    {
+      "text": "Angry customers who ask for a person don't get one in 7 conversations, and these are the ones with thumbs down.",
+      "evidence": [
+        "E2"
+      ]
+    },
+    {
+      "text": "One answer told a customer about another customer's order. Rare, but it must never happen.",
+      "evidence": [
+        "E2"
+      ]
+    }
+  ],
+  "next": {
+    "steps": [
+      "Turn these five failure modes into the quality bar for launch (suggested bars are on this page)",
+      "Update the returns article the assistant reads: it still has the 60-day rule",
+      "Stop the assistant from answering about specific orders until it can look them up",
+      "Have the support quality lead label 50 more conversations to check an AI judge for F1"
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "claim": "The help centre chat handles about 4,000 conversations a week",
+      "source": "Support dashboard, Nov 2026",
+      "strength": 3
+    },
+    {
+      "id": "E2",
+      "claim": "Support quality lead read and marked 80 sampled conversations from 1 to 15 Dec; 30 failed",
+      "source": "labels.json, 21 Dec",
+      "strength": 3
+    },
+    {
+      "id": "E3",
+      "claim": "The returns article in the knowledge base still states a 60-day window",
+      "source": "Knowledge base check, 21 Dec",
+      "strength": 3
+    }
+  ],
+  "gaps": [
+    "How often each problem happens outside the flagged half of the sample",
+    "Whether the 60-day answers come from the article or from the model"
+  ],
+  "assumptions": [
+    {
+      "text": "The 1 to 15 Dec conversations look like January's",
+      "by": "Product lead"
+    }
+  ]
+}

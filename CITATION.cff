@@ -10,7 +10,8 @@ authors:
 repository-code: "https://github.com/damjangataric/ship-ai-or-not"
 url: "https://damjangataric.github.io/ship-ai-or-not/"
 license: MIT
-version: 0.1.0
+version: 0.2.0
+date-released: "2026-12-24"
 abstract: "A Claude skill that helps product leaders decide whether an AI feature is good enough to ship: it sets the quality bar before results exist, checks whether the eval results can be trusted, compares them with the bar, and presents a ship, ship limited, hold or stop call on a shareable decision page."
 keywords:
   - claude

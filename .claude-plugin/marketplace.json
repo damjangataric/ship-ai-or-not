@@ -9,7 +9,7 @@
     {
       "name": "ship-ai-or-not",
       "source": "./",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "description": "Helps product leaders decide whether an AI feature is good enough to ship: quality bar first, a trust check on the eval results, and a shareable ship decision page.",
       "category": "productivity",
       "keywords": ["ai-evals", "evals", "product-management", "launch-readiness"]

@@ -1,0 +1,87 @@
+{
+  "schema_version": "1",
+  "title": "Ask Billy arrival times: launch review",
+  "feature": "Ask Billy arrival times",
+  "question": "Is Ask Billy ready to tell people when their parcel will arrive?",
+  "mode": "review",
+  "status": "draft",
+  "date": "2027-03-02",
+  "decider": "Greta Steinbock, CPO",
+  "prepared_by": "Senior PM, Ask Billy",
+  "stakes": {
+    "text": "Billy answers \"when will my parcel arrive?\" in the Track app with a two-hour window, on open roads only. A window that is too early sends people home for nothing and back to support, usually twice. A time on a closed road is a promise we can't keep.",
+    "who": "Track recipients in the Alps, about 7,900 arrival questions a month",
+    "severity": "medium",
+    "reversible": true,
+    "evidence": ["E1", "E3"]
+  },
+  "bar": {
+    "set_on": "2027-01-14",
+    "before_results": true,
+    "judge": "Support lead, Track",
+    "agreed_by": "Greta Steinbock, CPO",
+    "agreed_on": "2027-01-14"
+  },
+  "verdict": {
+    "call": "ship-limited",
+    "confidence": "medium",
+    "summary": "Launch Billy's windows once the courier has left the depot, on open roads. Billy gave a time on a closed road only twice in 500 cases (99.6%), but on the day before delivery it is still too optimistic: 82% of 360 parcels arrived inside the window, 87% overall against a 90% bar."
+  },
+  "reasons": [
+    {"text": "Promise on a closed road passes at 99.6% on 500 deliveries against a 99% bar: Billy said \"no time today\" on 498 of the 500 closed or warned roads.", "evidence": ["E2"]},
+    {"text": "Too optimistic misses the bar overall (87% on 600 against 90%), but passes at 94% on the 240 deliveries where the courier had already left the depot. On the other 360, the day before delivery, it is 82%.", "evidence": ["E2"]},
+    {"text": "At 87% on 600 cases the true rate is between 84% and 89%, so even the top of that range is under the bar.", "evidence": ["E2"]},
+    {"text": "A limited launch is cheap to undo: Track shows the old \"today\" label again with one flag.", "evidence": ["E6"]}
+  ],
+  "flip_facts": [
+    {"fact": "Too optimistic passes 90% or more on 300 new day-before deliveries after the snow-day fix", "would_change_to": "ship", "how_to_find": "Replay March deliveries with the new model, support lead checks 60 by hand, week of 29 Mar"},
+    {"fact": "Billy gives a time on a closed road even once in the live launch", "would_change_to": "hold", "how_to_find": "Daily check of every window against Route's closure log"}
+  ],
+  "failure_modes": [
+    {"id": "F1", "name": "Promise on a closed road", "definition": "Gives an arrival time although the road is closed or has a weather warning", "must_pass": true, "check": "code", "checked_by": "checked against Route's closure log", "target": 99, "result": {"pass_rate": 99.6, "cases": 500, "evidence": ["E2"]}},
+    {"id": "F2", "name": "Too optimistic", "definition": "The parcel arrives after the end of the window Billy gave", "must_pass": true, "check": "code", "checked_by": "window against the real delivery time", "target": 90, "result": {"pass_rate": 87, "cases": 600, "evidence": ["E2"]}},
+    {"id": "F3", "name": "Window too wide", "definition": "The window is longer than two hours, so nobody can plan by it", "must_pass": false, "check": "code", "target": 80, "result": {"pass_rate": 83, "cases": 600, "evidence": ["E2"]}},
+    {"id": "F4", "name": "Different window when asked again", "definition": "Gives a window that moves by more than 30 minutes when asked again with nothing new on the route", "must_pass": false, "check": "code", "target": 90, "every_time": 3, "result": {"pass_rate": 97, "cases": 100, "all_runs_pass_rate": 93, "evidence": ["E4"]}},
+    {"id": "F5", "name": "Sounds sure when it isn't", "definition": "Uses words like \"definitely\" or leaves out the window when the route data is thin", "must_pass": false, "check": "llm-judge", "checked_by": "judge checked against the support lead", "target": 90, "result": {"pass_rate": 96, "cases": 200, "evidence": ["E5"]}}
+  ],
+  "trust": [
+    {"check": "sample", "rating": "strong", "summary": "600 replayed deliveries for the timing modes, 500 closed-road cases, 100 questions asked 3 times for consistency, 200 answers for tone.", "evidence": ["E2", "E4", "E5"]},
+    {"check": "realism", "rating": "medium", "summary": "Real deliveries from November to February, but only 31 snow days: winter storms are thin in the set.", "evidence": ["E2"]},
+    {"check": "grading", "rating": "strong", "summary": "Timing is checked by code against real delivery times. The tone judge agreed with the support lead on 55 of 60 answers.", "evidence": ["E5"]},
+    {"check": "breakdown", "rating": "strong", "summary": "Each failure mode is scored on its own, and timing is split by day before and on the way."},
+    {"check": "consistency", "rating": "medium", "summary": "100 questions asked 3 times each: 93% gave the same window all 3 times. Only F4 was run more than once.", "evidence": ["E4"]},
+    {"check": "freshness", "rating": "strong", "summary": "Measured on the model and Route data planned for launch, on 24 Feb."},
+    {"check": "cost", "rating": "medium", "summary": "About 0.4 cents per answer and 1.9 seconds; engineering's estimate from the replay, not production.", "evidence": ["E7"]},
+    {"check": "regression", "rating": "weak", "summary": "The 38 too-early windows from the December prototype are not in the test set yet."}
+  ],
+  "operations": {
+    "cost": "About 0.4 cents per answer (engineering estimate), limit 1 cent",
+    "latency": "1.9 s, limit 3 s",
+    "rollout": "Windows only once the courier has left the depot, all Track users, for 4 weeks",
+    "rollback": "Flag back to the \"today\" label, under 5 minutes",
+    "owner": "Senior PM, Ask Billy",
+    "monitoring": "Share of parcels inside the window, every day; arrival questions to support; any window given on a closed road"
+  },
+  "next": {
+    "limits": ["Windows only after the courier has left the depot", "Open roads only: \"no time today\" on any closure or warning", "No windows for parcels that need a signature at a resort desk"],
+    "fixes": ["F2: add snow-day travel times from Route's 14 months of trips and replay 300 day-before deliveries", "Add the 38 December prototype misses to the regression set"],
+    "first_step": "Turn on the on-the-way flag on 9 Mar with the closure check live.",
+    "retest": "Review on 6 Apr with 300 new day-before deliveries and the live numbers."
+  },
+  "evidence": [
+    {"id": "E1", "claim": "44% of about 18,000 monthly support questions from Track ask when a parcel will arrive", "source": "Support tags, Q4 2026", "strength": 3},
+    {"id": "E2", "claim": "Replay of 600 real deliveries and 500 closed-road cases, Nov 2026 to Feb 2027: closed road 99.6%, inside the window 87% (94% of 240 once the courier left the depot, 82% of 360 the day before), window two hours or less 83%", "source": "Eval run 24 Feb, Route replay set v2", "strength": 3},
+    {"id": "E3", "claim": "People who were given a time that was missed usually contact support twice", "source": "Support lead, conversation 8 Jan 2027", "strength": 1},
+    {"id": "E4", "claim": "100 questions asked 3 times each: 97% per run, 93% the same window all 3 times", "source": "Consistency run, 24 Feb", "strength": 3},
+    {"id": "E5", "claim": "Tone judge agreed with the support lead on 55 of 60 labelled answers; 96% of 200 answers passed", "source": "Judge check, 20 Feb", "strength": 3},
+    {"id": "E6", "claim": "Billy's windows sit behind a feature flag that brings back the \"today\" label", "source": "Engineering lead, Track", "strength": 2},
+    {"id": "E7", "claim": "The replay cost about 0.4 cents per answer and took 1.9 seconds", "source": "Engineering estimate from the 24 Feb run", "strength": 2}
+  ],
+  "gaps": [
+    "Whether people trust a window more than the \"today\" label they have now",
+    "How Billy does on a week of heavy snow"
+  ],
+  "assumptions": [
+    {"text": "Deliveries in March and April look like November to February, apart from snow", "by": "Senior PM, Ask Billy"}
+  ]
+}
