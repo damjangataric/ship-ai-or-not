@@ -10,10 +10,17 @@ Usage:
   python review_sheet.py sample.json -o review.html  exactly this name
   python review_sheet.py sample.json --suggest suggestions.json --brand <pack> --reviewer "Support lead"
 
+Images (an AI that makes pictures): a line "[image] <file, link or data: URI>" in a turn, as sample_traces.py writes it,
+or a line that is only an image file name, is shown as the picture. Local files are put inside the sheet, so it still
+works offline (look in --images, then next to the sample). A web link can't be shown offline: the sheet shows the link.
+
 suggestions.json (optional) holds Claude's draft per conversation: {"tr-0001": {"verdict": "fail", "note": "..."}}.
 The sheet shows a draft only as a suggestion the expert can take with one click; it never fills it in on its own.
 """
 import argparse
+import base64
+import mimetypes
+import re
 import datetime as dt
 import hashlib
 import html
@@ -65,6 +72,9 @@ main { max-width: 1180px; margin: 0 auto; padding: 24px; display: grid; grid-tem
 .meta b { color: var(--text); font-weight: 600; }
 .turn { margin: 0 0 14px; max-width: 80ch; }
 .role { display: block; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: capitalize; margin-bottom: 2px; }
+.pic { display: block; max-width: 100%; max-height: 70vh; margin-top: 8px; border-radius: 6px; background: repeating-conic-gradient(#eee 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
+.only-pics .pic:first-child { margin-top: 0; }
+.piclink { display: block; margin-top: 8px; }
 .msg { white-space: pre-wrap; overflow-wrap: anywhere; padding: 10px 14px; border-radius: var(--radius); background: var(--surface); }
 .turn.assistant .msg { background: color-mix(in srgb, var(--primary) 7%, var(--bg)); border: 1px solid color-mix(in srgb, var(--primary) 18%, var(--border)); }
 .side { position: sticky; top: 108px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
@@ -147,6 +157,12 @@ JS = r"""
       d.className = 'turn ' + (role === 'assistant' || role === 'ai' || role === 'bot' ? 'assistant' : 'user');
       var r = document.createElement('span'); r.className = 'role'; r.textContent = t.role;
       var m = document.createElement('div'); m.className = 'msg'; m.textContent = t.content;
+      if (!t.content) m.className += ' only-pics';
+      (t.images || []).forEach(function (im) {
+        if (im.src) { var img = document.createElement('img'); img.className = 'pic'; img.src = im.src; img.alt = im.name || 'Image'; m.appendChild(img); }
+        else if (im.href) { var a = document.createElement('a'); a.href = im.href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.className = 'piclink';
+          a.textContent = 'Open the image (a web link, so it is not inside this sheet)'; m.appendChild(a); }
+      });
       d.appendChild(r); d.appendChild(m); box.appendChild(d);
     });
     ['pass', 'fail', 'skip'].forEach(function (v) { $('v-' + v).setAttribute('aria-pressed', l.verdict === v ? 'true' : 'false'); });
@@ -233,12 +249,49 @@ def base_name(sample):
     return V.slug(os.path.splitext(str(sample.get("source") or "conversations"))[0])
 
 
-def build(sample, suggestions=None, reviewer="", theme=None):
+IMAGE_LINE = re.compile(r"^\s*(?:\[image\]\s*)?(data:image/[\w.+-]+;base64,[\w+/=]+|\S+\.(?:png|jpe?g|webp|gif)(?:\?\S*)?)\s*$", re.I)
+MAX_IMAGE = 8 * 1024 * 1024
+
+
+def with_images(turn, folders, notes):
+    """Split a turn's image lines off its text: data URIs and local files become pictures inside the sheet, web links stay links."""
+    text, images = [], []
+    for line in str(turn.get("content") or "").split("\n"):
+        m = IMAGE_LINE.match(line)
+        if not m:
+            text.append(line)
+            continue
+        ref = m.group(1)
+        if ref.startswith("data:"):
+            images.append({"src": ref})
+        elif re.match(r"https?://", ref, re.I):
+            images.append({"href": ref})
+        else:
+            path = next((p for p in [ref] + [os.path.join(f, ref) for f in folders] + [os.path.join(f, os.path.basename(ref)) for f in folders]
+                         if os.path.isfile(p)), None)
+            if not path:
+                notes.append(f"image not found: {ref}")
+                text.append(line)
+            elif os.path.getsize(path) > MAX_IMAGE:
+                notes.append(f"image over 8 MB left out: {ref}")
+                text.append(line)
+            else:
+                kind = mimetypes.guess_type(path)[0] or "image/png"
+                with open(path, "rb") as fh:
+                    images.append({"src": f"data:{kind};base64," + base64.b64encode(fh.read()).decode("ascii"), "name": os.path.basename(path)})
+    out = {"role": turn.get("role"), "content": "\n".join(text).strip()}
+    if images:
+        out["images"] = images
+    return out
+
+
+def build(sample, suggestions=None, reviewer="", theme=None, folders=(), notes=None):
     theme = theme or T.default()
     convs = sample.get("conversations") or []
     key = hashlib.sha1(("|".join(c.get("id", "") for c in convs) + str(sample.get("source"))).encode("utf-8")).hexdigest()[:12]
     data = {"source": sample.get("source"), "name": base_name(sample), "key": key, "reviewer": reviewer,
-            "conversations": [{"id": c.get("id"), "why": c.get("why", "random"), "turns": c.get("turns", [])} for c in convs],
+            "conversations": [{"id": c.get("id"), "why": c.get("why", "random"),
+                               "turns": [with_images(t, folders, notes if notes is not None else []) for t in c.get("turns", [])]} for c in convs],
             "suggestions": suggestions or {}}
     vars_css = ":root{" + "".join(f"--{k}:{v};" for k, v in theme["vars"].items()) + "}"
     title = f"Review: {sample.get('source') or 'conversations'}"
@@ -320,6 +373,7 @@ def main(argv=None):
     ap.add_argument("--suggest", help="Claude's draft labels: {id: {verdict, note}}")
     ap.add_argument("--reviewer", default="", help="the expert's name, filled in on the sheet")
     ap.add_argument("--brand", help="a brand-system pack, for the sheet's colours")
+    ap.add_argument("--images", help="a folder with the image files the conversations name (default: next to the sample)")
     a = ap.parse_args(argv)
     with open(a.sample, encoding="utf-8") as fh:
         sample = json.load(fh)
@@ -331,9 +385,13 @@ def main(argv=None):
     out = a.out or os.path.join(os.path.dirname(os.path.abspath(a.sample)),
                                 f"{base_name(sample)}-review-sheet-{dt.datetime.now():%Y-%m-%d-%H%M%S}.html")
     with open(out, "w", encoding="utf-8") as fh:
-        fh.write(build(sample, sugg, a.reviewer, th))
+        notes = []
+        folders = [f for f in (a.images, os.path.dirname(os.path.abspath(a.sample))) if f]
+        fh.write(build(sample, sugg, a.reviewer, th, folders, notes))
     print(f"Wrote {out}: {len(sample.get('conversations') or [])} conversations"
           + (f", {len(sugg)} suggestions" if sugg else ""))
+    for n in sorted(set(notes)):
+        print("  image note:", n)
     return 0
 
 

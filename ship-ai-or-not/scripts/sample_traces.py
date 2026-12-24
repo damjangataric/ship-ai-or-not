@@ -53,11 +53,32 @@ def _parse(v):
     return v
 
 
+IMAGE_KEYS = ("image", "image_url", "image_path", "output_image", "generated_image", "picture")
+
+
+def _image_ref(v):
+    """An image part of a message (OpenAI image_url, Anthropic image block) as one "[image] <where>" line, or None."""
+    if not isinstance(v, dict):
+        return None
+    if v.get("type") in ("image_url", "input_image", "output_image"):
+        u = v.get("image_url")
+        u = u.get("url") if isinstance(u, dict) else u
+        return f"[image] {u or v.get('url') or ''}".strip()
+    if v.get("type") == "image" and isinstance(v.get("source"), dict):
+        s = v["source"]
+        if s.get("type") == "base64" and s.get("data"):
+            return f"[image] data:{s.get('media_type', 'image/png')};base64,{s['data']}"
+        return f"[image] {s.get('url') or s.get('path') or ''}".strip()
+    return None
+
+
 def _text(v):
     if v is None:
         return ""
     if isinstance(v, str):
         return v
+    if _image_ref(v):
+        return _image_ref(v)
     if isinstance(v, dict):
         for k in ("content", "text", "message", "value", "output", "answer", "input", "question"):
             if k in v and isinstance(v[k], (str, list, dict)):
@@ -97,6 +118,9 @@ def turns(row):
         out += _turns_from(i, "user")
     if o is not None:
         out += _turns_from(o, "assistant")
+    img = _get(row, IMAGE_KEYS)
+    if isinstance(img, str) and img.strip():
+        out.append({"role": "assistant", "content": f"[image] {img.strip()}"})   # a generated image in its own column
     return out
 
 
