@@ -4,7 +4,7 @@ description: Helps a product leader decide whether an AI feature (chatbot, assis
 license: MIT
 metadata:
   author: Damjan Gataric
-  version: "0.2.0"
+  version: "0.3.0"
   repository: https://github.com/damjangataric/ship-ai-or-not
 ---
 
@@ -104,7 +104,7 @@ Loop back to step 1 or 2 for the touched items only. **Every new version says wh
 If the user said "Ask me later" to the open questions, offer them once more now.
 1. Set `status` to `final` only if the user says so.
 2. Run the **sharing check** (`references/sharing.md`) and include the script's `sharing note` lines.
-3. Run the writing check in `references/document.md` over the text fields (or the unslop skill, if installed), then render. Give the user the page, its `.json` and a 3-line summary.
+3. Run the writing check in `references/document.md` over the text fields: the unslop skill first, if it is installed, then `python scripts/wording.py decision.json`, always. Then render. Give the user the page, its `.json` and a 3-line summary.
 4. Offer one next step: for a bar, a plan to collect inputs and label cases; for `ship-limited`, the rollout note; for `hold`, the fix list as tickets (drafted, not created); for `stop`, a short note to stakeholders.
 
 ## Rendering
@@ -123,6 +123,7 @@ python scripts/render.py decision.json --look alpine                  # the look
 - The script refuses to render while `decision.json` has problems and lists them. Fix every one and run it again. Never hand-write the page instead.
 - **Styling order:** an installed brand-system pack (a skill folder named `<something>-brand` with `brand.json` and `css/brand.css` or `tokens.json`; there can be several: if the user named a brand, use it, otherwise show every installed brand as a choice, clickable when the app allows it, the user's default first, as in `references/brands.md`); if none, ask **once** whether they can upload one (`--brand` takes a zip); otherwise a style given now (`style.json`: `primary`, `accent`, `text`, `bg`, `font`, `heading_font`, `logo`, `google_fonts`); otherwise the Alpine look, the look of the demo pages with the user's company name and initials (`--look alpine`, name saved as `company`; never Vertigoat's name or logo); otherwise the default. Offer the Alpine look on the same card as the upload question. **When to ask:** not at the start. The first version uses the only installed brand pack, or the default look; ask the look once, on the same card as the open-questions offer, so the answers and the look come back in one new version ("The look, asked once" in `references/asking.md`). With a brand, offer the call colours (green ship, blue ship limited, amber hold, red stop) as the alternative: `--verdict-colours semantic`.
 - An `open questions note` means the offer to go through them is due: put it in the message that shows the page. A `changes note` means a new version has no `changes` yet.
+- **Writing check.** Every render ends with `writing note` lines: either the texts are clean, or a list of places. For each place, rewrite the text and render again before you give the user a final page (`references/document.md`). Leave the user's own words and the right terms.
 - Read the script's `theme note` lines and mention colour swaps in one line. Read its `sharing note` lines for the sharing check.
 - **PDF.** Every version comes with its PDF (A4), made with a headless Chrome, Chromium or Edge. Always give the user the PDF together with the page, without being asked: previews and artifacts in the Claude app block printing and downloads, so the page can't make a PDF there and hides its **Save as PDF** button. If you show the page as an artifact, still attach the PDF file. If the script prints a `pdf note` (no browser found), tell the user: download the page, open it in a browser and use the button there. `--no-pdf` leaves the PDF out.
 
@@ -155,7 +156,7 @@ python scripts/render.py decision.json --look alpine                  # the look
 - `references/sharing.md`: what not to put on a shared page without asking
 - `scripts/import_results.py`: eval export (CSV, JSON, JSONL) to pass rates per score
 - `scripts/sample_traces.py` (pick conversations), `scripts/review_sheet.py` (expert's review page), `scripts/analyse.py` (counts, saturation, findings to bar)
-- `scripts/decision.py` (check), `scripts/render.py` (page), `scripts/theme.py` (look), `scripts/versioning.py` (file names). Standard library only, Python 3.8+.
+- `scripts/decision.py` (check), `scripts/render.py` (page), `scripts/theme.py` (look), `scripts/versioning.py` (file names), `scripts/wording.py` (writing check). Standard library only, Python 3.8+.
 
 ## Method
 Error analysis, binary pass/fail per failure mode, one domain expert as the judge of good, and checking AI judges against human labels (Hamel Husain and Shreya Shankar); capability versus regression evals and pass^k for consistency (Anthropic, "Demystifying evals for AI agents"); release gates with a rollback path and an owner; 95% Wilson intervals for small samples; Itamar Gilad's confidence meter for evidence strength.

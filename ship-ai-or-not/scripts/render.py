@@ -29,6 +29,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import decision as D  # noqa: E402
 import theme as T  # noqa: E402
 import versioning as V  # noqa: E402
+import wording as W  # noqa: E402
 
 ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets")
 
@@ -829,6 +830,8 @@ def main(argv=None):
         print("  theme note: no company name, so the page has no initials. Ask for the name and save it as `company`")
     for n in D.sharing_flags(d):
         print("  sharing note:", n)
+    for n in W.report(d):
+        print("  writing note:", n)
     if open_note(d):
         print("  open questions note:", open_note(d))
     if version and version > 1 and not d.get("changes"):
