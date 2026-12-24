@@ -305,6 +305,8 @@ footer p { margin: 0; }
 .t-unknown { color: var(--s0); background: var(--surface); border: 1px dashed var(--border); }
 .trust th[scope=row] { width: 26%; font-weight: 400; }
 .trust .rq { max-width: 30ch; }
+/* evidence: room for two or three labels in a line, more wrap below; the width goes to what was found */
+.trust td.rev { width: 112px; } .trust td.rev .chip { margin: 0 4px 4px 0; }
 .ops dd { font-weight: 400; }
 .legend { font-size: var(--text-sm); color: var(--muted); display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); margin-top: var(--space-sm); }
 .legend svg { vertical-align: middle; margin-right: var(--space-2xs); }
@@ -487,7 +489,7 @@ details[open] .open-word::before { content: "Hide"; }
   <th scope="row"><span class="rname">Enough cases</span><span class="rq">Were enough cases tested for each failure mode?</span></th>
   <td><span class="pill t-strong">Strong</span></td>
   <td class="rsum">600 replayed deliveries for the timing modes, 500 closed-road cases, 100 questions asked 3 times for consistency, 200 answers for tone.</td>
-  <td class="rev"></td>
+  <td class="rev"><span class="chips"><a class="chip s3" href="#ev-E2" title="Data: Replay of 600 real deliveries and 500 closed-road cases, Nov 2026 to Feb 2027: closed road 99.6%, inside the window 87% (94% of 240 once the courier left the depot, 82% of 360 the day before), window two hours or less 83%">E2</a><a class="chip s3" href="#ev-E4" title="Data: 100 questions asked 3 times each: 97% per run, 93% the same window all 3 times">E4</a><a class="chip s3" href="#ev-E5" title="Data: Tone judge agreed with the support lead on 55 of 60 labelled answers; 96% of 200 answers passed">E5</a></span></td>
 </tr><tr>
   <th scope="row"><span class="rname">Real inputs</span><span class="rq">Do the test inputs look like real use, edge cases included?</span></th>
   <td><span class="pill t-medium">Medium</span></td>

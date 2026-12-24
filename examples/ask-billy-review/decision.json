@@ -45,7 +45,7 @@
     {"id": "F5", "name": "Sounds sure when it isn't", "definition": "Uses words like \"definitely\" or leaves out the window when the route data is thin", "must_pass": false, "check": "llm-judge", "checked_by": "judge checked against the support lead", "target": 90, "result": {"pass_rate": 96, "cases": 200, "evidence": ["E5"]}}
   ],
   "trust": [
-    {"check": "sample", "rating": "strong", "summary": "600 replayed deliveries for the timing modes, 500 closed-road cases, 100 questions asked 3 times for consistency, 200 answers for tone."},
+    {"check": "sample", "rating": "strong", "summary": "600 replayed deliveries for the timing modes, 500 closed-road cases, 100 questions asked 3 times for consistency, 200 answers for tone.", "evidence": ["E2", "E4", "E5"]},
     {"check": "realism", "rating": "medium", "summary": "Real deliveries from November to February, but only 31 snow days: winter storms are thin in the set.", "evidence": ["E2"]},
     {"check": "grading", "rating": "strong", "summary": "Timing is checked by code against real delivery times. The tone judge agreed with the support lead on 55 of 60 answers.", "evidence": ["E5"]},
     {"check": "breakdown", "rating": "strong", "summary": "Each failure mode is scored on its own, and timing is split by day before and on the way."},

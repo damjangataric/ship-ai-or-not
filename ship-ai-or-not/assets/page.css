@@ -293,6 +293,8 @@ footer p { margin: 0; }
 .t-unknown { color: var(--s0); background: var(--surface); border: 1px dashed var(--border); }
 .trust th[scope=row] { width: 26%; font-weight: 400; }
 .trust .rq { max-width: 30ch; }
+/* evidence: room for two or three labels in a line, more wrap below; the width goes to what was found */
+.trust td.rev { width: 112px; } .trust td.rev .chip { margin: 0 4px 4px 0; }
 .ops dd { font-weight: 400; }
 .legend { font-size: var(--text-sm); color: var(--muted); display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); margin-top: var(--space-sm); }
 .legend svg { vertical-align: middle; margin-right: var(--space-2xs); }
