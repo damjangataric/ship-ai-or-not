@@ -49,8 +49,15 @@ a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-r
 .pdf-btn:active { opacity: .8; }
 /* inside a preview the button could not do anything, so it is left out; the PDF comes as its own file */
 .framed .pdf-btn { display: none; }
+.framed .brandline:not(:has(.logo, .co)) { display: none; }
 .pdf-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; transition: none; }
 .logo { display: block; height: 28px; width: auto; max-width: 180px; }
+/* no logo: the company's initials in a rounded square (a circle would mean a person), next to its name */
+.co { display: flex; align-items: center; gap: var(--space-sm); min-width: 0; }
+.co-mark { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 9px; background: var(--primary); color: var(--badge-ink); font: 800 17px/1 var(--font-heading); font-stretch: 110%; letter-spacing: .01em; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.co-mark.n1 { font-size: 22px; }
+.co-mark.n3 { font-size: 13.5px; }
+.co-name { font: 700 var(--text-base)/1.25 var(--font-heading); color: var(--primary); max-width: 26ch; text-wrap: balance; overflow-wrap: anywhere; }
 .docline { display: flex; margin: 0 0 var(--space-lg); padding: var(--space-sm) 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); font-size: var(--text-sm); }
 .docline > div { flex: 0 1 auto; min-width: 0; padding: 0 var(--space-md); border-left: 1px solid var(--border); overflow-wrap: anywhere; }
 .docline > div:last-child { padding-right: 0; }
@@ -91,6 +98,12 @@ a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-r
 .reasons { margin: 0; padding: 0; list-style: none; counter-reset: r; }
 .reasons li { counter-increment: r; position: relative; padding-left: var(--space-xl); margin-bottom: var(--space-sm); }
 .reasons li:last-child { margin-bottom: 0; }
+.reasons .how { display: block; margin-top: 2px; font-size: var(--text-sm); color: var(--muted); }
+/* what changed since the last version: a quiet note under the call, one boxed level is enough */
+.changed { margin: 0 0 var(--space-md); padding: var(--space-sm) var(--space-md); border-radius: var(--radius); background: var(--surface); font-size: var(--text-sm); }
+.brand .changed { background: var(--tint); --muted: var(--muted-on-tint); }
+.changed ul { margin: var(--space-2xs) 0 0; padding-left: var(--space-md); }
+.changed li { margin-bottom: 2px; }
 .reasons li::before { content: counter(r); position: absolute; left: 0; top: 0; font-family: var(--font-heading); font-weight: 600; font-size: var(--text-lead); line-height: 1.4; color: var(--primary); font-variant-numeric: lining-nums; }
 .reasons .chips { margin-left: var(--space-2xs); }
 .flip ul { margin: 0; padding: 0; list-style: none; }
@@ -221,6 +234,8 @@ footer p { margin: 0; }
 
 /* quality bar table: one row per failure mode, the result drawn against its bar */
 .bar th[scope=row] { width: 30%; font-weight: 400; }
+/* a bar with no results yet has three columns: the failure mode gets the room */
+.bar.no-res th[scope=row] { width: 50%; } .bar.no-res td.how { width: 32%; } .bar.no-res td.tgt { width: 18%; }
 .fid { font-weight: 600; color: var(--muted); margin-right: var(--space-2xs); }
 .must { display: inline-block; margin: var(--space-2xs) var(--space-xs) 0 0; font-size: var(--text-xs); font-weight: 600; color: var(--primary); }
 .how-checked { display: block; font-size: var(--text-sm); color: var(--muted); }
@@ -381,7 +396,9 @@ details[open] .open-word::before { content: "Hide"; }
   .part-appendix, .brand .part-appendix { break-before: page; background: #FFFFFF; }
   .sc, .sc-trust { break-inside: avoid; }
   /* Keep small blocks whole, but let the long top cards break so page 1 is not left half empty. */
-  .verdict, .warn, tr, .alts li, .flip li, .reasons li, .sp, .card.flip { break-inside: avoid; }
+  .verdict, .warn, tr, .alts li, .flip li, .reasons li, .sp { break-inside: avoid; }
+  /* a scrolling box prints as one block that can't break, so a long table jumped to the next page whole */
+  .tablewrap { overflow: visible; }
   .grid2 { display: block; }
   .grid2 > .card { margin-bottom: var(--space-md); }
   section .grid2 > .card { margin-bottom: var(--space-lg); }

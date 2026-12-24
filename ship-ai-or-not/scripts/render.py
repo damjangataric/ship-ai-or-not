@@ -9,6 +9,7 @@ Usage:
   python render.py decision.json -o page.html     exactly this file, with no version number
   python render.py decision.json --brand path/to/acme-brand      use a brand-system pack
   python render.py decision.json --style style.json              use a style given on the spot
+  python render.py decision.json --look alpine                  the look of the demo pages, with the company's initials
   python render.py decision.json --no-pdf                        leave out the PDF (it needs Chrome, Chromium or Edge)
   python render.py decision.json -o page.html --pdf              also a PDF next to an exact file name
   python render.py decision.json --check                                          only check the file
@@ -38,6 +39,7 @@ VERDICTS = {
     "stop": ("Stop", "Don't ship"),
 }
 BAR_BADGE = ("Quality bar", "Agreed before results")
+DRAFT_BAR = "Draft, not yet agreed"
 ANALYSIS_BADGE = ("What goes wrong", "Error analysis")
 SEVERITY_NAME = {"high": "High", "medium": "Medium", "low": "Low"}
 CHECK_NAME = {"code": "Code check", "llm-judge": "AI judge", "human": "Human review", "mixed": "Mixed"}
@@ -279,10 +281,16 @@ def render(d, theme, verdict_colours=None, for_print=False, version=None):
     v = d.get("verdict") or {}
     call = v.get("call")
     label, sub = VERDICTS[call] if mode == "review" else (ANALYSIS_BADGE if mode == "analysis" else BAR_BADGE)
+    bar = d.get("bar") or {}
+    agreed = bool(bar.get("agreed_by"))
+    if mode == "bar" and not agreed:
+        sub = DRAFT_BAR
+    elif mode == "bar" and bar.get("before_results") is False:
+        sub = "Agreed after results"
     warnings = list(d.get("warnings", [])) + D.auto_warnings(d)
 
     # ----- header and verdict -----
-    logo = f'<img class="logo" src="{theme["logo"]}" alt="">' if theme.get("logo") else ""
+    logo = T.brand_mark(theme)
     in_brand = " in-brand" if (verdict_colours or ("brand" if theme.get("brand") else "semantic")) == "brand" else ""
     docline = "".join(f"<div{short(k)}><dt>{k}</dt><dd>{val}</dd></div>" for k, val in (
         ("AI feature", e(d["feature"])),
@@ -332,7 +340,10 @@ def render(d, theme, verdict_colours=None, for_print=False, version=None):
     else:
         for fm in fms:
             if fm.get("must_pass"):
-                left_items.append(f"<li><span><b>{e(fm['name'])}</b>: at least {pct(fm['target'])} pass</span></li>")
+                need = D.cases_needed(fm["target"]) if fm["target"] >= 95 else None
+                left_items.append(f"<li><span><b>{e(fm['name'])}</b>: {allowance(fm['target'])}</span>"
+                                  + (f'<span class="how">A test needs {need} or more cases with no failure to show this</span>' if need else "")
+                                  + "</li>")
         left = f'<div class="card"><h2 class="label">Must pass before launch</h2><ol class="reasons">{"".join(left_items)}</ol></div>'
 
     flips = []
@@ -362,7 +373,7 @@ def render(d, theme, verdict_colours=None, for_print=False, version=None):
     <div class="v-foot">{foot}<dl class="people">{''.join(people)}</dl></div>
   </div>
 </div>
-{scorecard(d)}
+{changed_note(d, version)}{scorecard(d)}
 {warn_html}
 <div class="grid2">
   {left}
@@ -404,6 +415,11 @@ def render(d, theme, verdict_colours=None, for_print=False, version=None):
             target = f'<span class="target">{pct(fm["target"])}</span>'
             if isinstance(k, int) and k > 1:
                 target += f'<span class="how-checked">{k} runs in a row</span>'
+            need = D.cases_needed(fm["target"]) if fm.get("must_pass") and not r and fm["target"] >= 95 else None
+            if need:
+                target += f'<span class="how-checked">Needs {need}+ cases with no failure</span>'
+            elif fm.get("must_pass") and not r and fm["target"] >= 100:
+                target += '<span class="how-checked">Check every output</span>'
             if r:
                 ci = D.wilson(r.get("pass_rate"), r.get("cases"))
                 ok = D.meets(fm)
@@ -436,8 +452,13 @@ def render(d, theme, verdict_colours=None, for_print=False, version=None):
         bar_when = ""
         if bar.get("set_on"):
             when = "before" if bar.get("before_results") else ("after" if bar.get("before_results") is False else "")
-            bar_when = f' Agreed {e(fmt_date(bar["set_on"]))}' + (f", {when} results were seen." if when else ".")
-        parts.append(section("Quality bar and results" if has_results else "Quality bar", f"""<div class="tablewrap"><table class="bar">
+            if agreed:
+                bar_when = (f' Agreed {e(fmt_date(bar.get("agreed_on") or bar["set_on"]))} by {e(bar["agreed_by"])}'
+                            + (f", {when} results were seen." if when else "."))
+            else:
+                bar_when = (f' Drafted {e(fmt_date(bar["set_on"]))}' + (f", {when} results were seen" if when else "")
+                            + ". Not yet agreed by the people who decide.")
+        parts.append(section("Quality bar and results" if has_results else "Quality bar", f"""<div class="tablewrap"><table class="bar{'' if show_res else ' no-res'}">
     <thead><tr><th scope="col">Failure mode</th><th scope="col">How it's checked</th><th scope="col">Bar</th>{'<th scope="col">Result</th>' if show_res else ''}</tr></thead>
     <tbody>{''.join(frows)}</tbody></table></div>{legend if has_results else ''}""", "bar", bar_kicker + bar_when))
 
@@ -497,7 +518,7 @@ def render(d, theme, verdict_colours=None, for_print=False, version=None):
         ebody += f'<div class="tablewrap"><table class="evidence"><thead><tr><th scope="col">#</th><th scope="col">What we know</th><th scope="col">Source</th><th scope="col">Strength</th></tr></thead><tbody>{"".join(erows)}</tbody></table></div>'
     gaps = d.get("gaps") or []
     if gaps:
-        parts.append(section("What we don't know yet", "<ul class='plain'>" + "".join(f"<li>{e(g)}</li>" for g in gaps) + "</ul>", "gaps"))
+        parts.append(section("What we don't know yet", "<ul class='plain gaps'>" + "".join(gap_item(g) for g in gaps) + "</ul>", "gaps"))
     asm = d.get("assumptions") or []
     if asm:
         ebody += "<h3>Assumptions</h3><ul class='plain'>" + "".join(
@@ -613,12 +634,61 @@ def file_stem(d):
     return f"{V.slug(d['feature'])}-{kind}"
 
 
+def changed_note(d, version):
+    """What changed since the last version, under the call, from version 2 on."""
+    ch = [c for c in d.get("changes") or [] if c]
+    if not ch or not version or version < 2:
+        return ""
+    return (f'<div class="changed"><b>What changed since v{version - 1}</b><ul>'
+            + "".join(f"<li>{e(c)}</li>" for c in ch) + "</ul></div>\n")
+
+
+def allowance(target):
+    """A must-pass bar said as how often the failure may happen, so it can't be read backwards."""
+    left = 100 - float(target)
+    if left <= 0:
+        return "never, checked on every output"
+    return f"in at most {left:g}% of cases (bar {pct(target)})"
+
+
+def gap_item(g):
+    """An open question, with who answers it and by when, if known."""
+    if not isinstance(g, dict):
+        return f"<li>{e(g)}</li>"
+    who = ", ".join(x for x in (g.get("who") and e(g["who"]), g.get("by") and "by " + e(fmt_date(g["by"]))) if x)
+    return f"<li>{e(g['text'])}" + (f' <span class="who">({who})</span>' if who else "") + "</li>"
+
+
+def open_note(d):
+    """What to offer about the open questions in the message that shows the page, or None when there is nothing to offer."""
+    answer = d.get("open_questions")
+    if d.get("status") == "final" or answer in ("no", "done"):
+        return None
+    gaps = [g.get("text", "") if isinstance(g, dict) else str(g) for g in d.get("gaps") or []]
+    facts = [f["fact"] for f in d.get("flip_facts") or [] if f.get("fact")]
+    if not gaps and not facts:
+        return None
+    listed = "Could change the call: " + ("; ".join(facts) or "none listed") + ". Open questions on the page: " + ("; ".join(gaps) or "none")
+    if len(gaps) + len(facts) == 1:
+        return f"one thing is still open. Ask it straight away, unless only a test or someone else can answer it. {listed}"
+    counts = [f"{len(gaps)} open question{'s' if len(gaps) != 1 else ''}"] if gaps else []
+    if facts:
+        counts.append(f"{len(facts)} fact{'s' if len(facts) != 1 else ''} that could change the call")
+    when = ("the user said \"Ask me later\". Offer once more before the page is final, or now if they just came back to it"
+            if answer == "later" else "offer this in the message that shows the page")
+    return (f"{when}, as a clickable choice: \"Go through what's still open? {', and '.join(counts)}.\" "
+            f"Yes, one at a time / Ask me later / No (references/asking.md). {listed}")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("decision")
     ap.add_argument("-o", "--out", help="a folder for the versioned files, or an exact file name (then without a version)")
     ap.add_argument("--brand", help="a brand-system pack: its folder (brand.json with css/brand.css or tokens.json) or a .zip of it")
     ap.add_argument("--style", help="JSON file with a style given on the spot")
+    ap.add_argument("--look", choices=["alpine"], help="alpine: the look of the demo pages, with the company's initials in place of a logo. "
+                                                       "The name comes from `company` in the JSON file")
+    ap.add_argument("--initials", metavar="XY", help="with --look alpine: other letters than the ones the script picks (up to 3; \"\" for none)")
     ap.add_argument("--verdict-colours", choices=["brand", "semantic"],
                     help="verdict box in the brand accent, or in the call colours (green ship, blue ship limited, amber hold, red stop). "
                          "Default: brand with a brand pack or style, semantic otherwise")
@@ -628,6 +698,8 @@ def main(argv=None):
     ap.add_argument("--no-pdf", action="store_true", help="don't save a PDF")
     ap.add_argument("--check", action="store_true", help="only check decision.json")
     a = ap.parse_args(argv)
+    if sum(map(bool, (a.brand, a.style, a.look))) > 1:
+        ap.error("choose one look: --brand, --style or --look")
 
     d = D.load(a.decision)
     problems = D.check(d)
@@ -643,7 +715,8 @@ def main(argv=None):
     if a.style:
         with open(a.style, encoding="utf-8") as fh:
             style = json.load(fh)
-    th = T.resolve(brand=a.brand, style=style, base_dir=os.path.dirname(os.path.abspath(a.style)) if a.style else ".")
+    th = T.resolve(brand=a.brand, style=style, base_dir=os.path.dirname(os.path.abspath(a.style)) if a.style else ".",
+                   look=a.look, company=d.get("company"), letters=a.initials)
     version = None
     if a.out and a.out.endswith(("/", os.sep)):
         os.makedirs(a.out, exist_ok=True)
@@ -671,8 +744,14 @@ def main(argv=None):
             print(f"  version note: {os.path.basename(a.decision)} is left as it was; continue in {os.path.basename(saved)}")
     for n in th["notes"]:
         print("  theme note:", n)
+    if a.look and not d.get("company"):
+        print("  theme note: no company name, so the page has no initials. Ask for the name and save it as `company`")
     for n in D.sharing_flags(d):
         print("  sharing note:", n)
+    if open_note(d):
+        print("  open questions note:", open_note(d))
+    if version and version > 1 and not d.get("changes"):
+        print(f"  changes note: this is v{version}. Say in `changes` what is new since v{version - 1} (2-4 short lines) and render again")
     if version and a.pdf is None:
         a.pdf = ""   # apps that preview the page block printing, so the PDF comes as a file with every version
     if a.pdf is not None and not a.no_pdf:

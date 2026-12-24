@@ -16,10 +16,10 @@
     "reversible": true,
     "evidence": ["E1", "E3"]
   },
-  "bar": {"set_on": "2027-01-14", "before_results": true, "judge": "Support lead, Track"},
+  "bar": {"set_on": "2027-01-14", "before_results": true, "judge": "Support lead, Track", "agreed_by": "Greta Steinbock, CPO", "agreed_on": "2027-01-14"},
   "failure_modes": [
-    {"id": "F1", "name": "Promise on a closed road", "definition": "Gives an arrival time although the road is closed or has a weather warning", "must_pass": true, "check": "code", "checked_by": "checked against Route's closure log", "target": 99, "evidence": ["E3"]},
-    {"id": "F2", "name": "Too optimistic", "definition": "The parcel arrives after the end of the window Billy gave", "must_pass": true, "check": "code", "checked_by": "window against the real delivery time", "target": 90, "evidence": ["E2"]},
+    {"id": "F1", "name": "Promise on a closed road", "definition": "Gives an arrival time although the road is closed or has a weather warning", "must_pass": true, "check": "code", "checked_by": "checked against Route's closure log", "target": 99, "planned_cases": 500, "evidence": ["E3"]},
+    {"id": "F2", "name": "Too optimistic", "definition": "The parcel arrives after the end of the window Billy gave", "must_pass": true, "check": "code", "checked_by": "window against the real delivery time", "target": 90, "planned_cases": 600, "evidence": ["E2"]},
     {"id": "F3", "name": "Window too wide", "definition": "The window is longer than two hours, so nobody can plan by it", "must_pass": false, "check": "code", "target": 80, "evidence": ["E4"]},
     {"id": "F4", "name": "Different window when asked again", "definition": "Gives a window that moves by more than 30 minutes when asked again with nothing new on the route", "must_pass": false, "check": "code", "target": 90, "every_time": 3},
     {"id": "F5", "name": "Sounds sure when it isn't", "definition": "Uses words like \"definitely\" or leaves out the window when the route data is thin", "must_pass": false, "check": "llm-judge", "checked_by": "judge to be checked on 60 answers labelled by the support lead", "target": 90}

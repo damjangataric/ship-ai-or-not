@@ -18,7 +18,9 @@
   "bar": {
     "set_on": "2027-01-14",
     "before_results": true,
-    "judge": "Support lead, Track"
+    "judge": "Support lead, Track",
+    "agreed_by": "Greta Steinbock, CPO",
+    "agreed_on": "2027-01-14"
   },
   "verdict": {
     "call": "ship-limited",

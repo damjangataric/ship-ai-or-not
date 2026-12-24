@@ -13,6 +13,7 @@
       "properties": {"number": {"type": "integer", "minimum": 1}, "fingerprint": {"type": "string"}}
     },
     "title": {"type": "string"},
+    "company": {"type": "string", "description": "The user's company, as it should stand on the page. Shown only in the Alpine look, with its initials."},
     "feature": {"type": "string", "description": "The AI feature's name"},
     "question": {"type": "string"},
     "mode": {"enum": ["analysis", "bar", "review"]},
@@ -38,7 +39,10 @@
       "properties": {
         "set_on": {"type": "string", "format": "date"},
         "before_results": {"type": "boolean", "description": "Was the bar agreed before anyone saw results?"},
-        "judge": {"type": "string", "description": "The one person who judges what good looks like"}
+        "judge": {"type": "string", "description": "The one person who judges what good looks like; not the person who decides"},
+        "agreed_by": {"type": "string", "description": "Who agreed the bar. Until they have, the page calls it a draft"},
+        "agreed_on": {"type": "string", "format": "date"},
+        "planned_cases": {"type": "integer", "minimum": 1, "description": "Cases the planned test will check, for every failure mode that has no planned_cases of its own"}
       }
     },
     "verdict": {
@@ -85,6 +89,7 @@
           "checked_by": {"type": "string"},
           "target": {"type": "number", "minimum": 0, "maximum": 100, "description": "Pass rate needed before launch (a suggested bar in an error analysis)"},
           "every_time": {"type": "integer", "minimum": 1, "description": "Runs in a row that must all pass (pass^k)"},
+          "planned_cases": {"type": "integer", "minimum": 1, "description": "Cases the planned test will check for this failure mode, before results exist"},
           "evidence": {"$ref": "#/$defs/ids"},
           "count": {"type": "integer", "minimum": 0, "description": "Error analysis: conversations that failed this way, each counted once under its first failure"},
           "random_count": {"type": "integer", "minimum": 0, "description": "Error analysis: how many of those were picked at random"},
@@ -147,7 +152,17 @@
         }
       }
     },
-    "gaps": {"type": "array", "items": {"type": "string"}},
+    "gaps": {
+      "type": "array",
+      "items": {"oneOf": [{"type": "string"}, {"type": "object", "required": ["text"], "properties": {
+        "text": {"type": "string"}, "who": {"type": "string", "description": "Who can answer it"}, "by": {"type": "string", "format": "date"}}}]}
+    },
+    "deadlines": {
+      "type": "array", "description": "Dates that bind the launch (a legal deadline, a contract). Passed or due before decide_by, they go to the top of the page",
+      "items": {"type": "object", "required": ["what", "date"], "properties": {"what": {"type": "string"}, "date": {"type": "string", "format": "date"}, "evidence": {"$ref": "#/$defs/ids"}}}
+    },
+    "changes": {"type": "array", "items": {"type": "string"}, "description": "What changed since the last version, in 2-4 short lines. Shown from version 2 on"},
+    "open_questions": {"enum": ["later", "no", "done"], "description": "What the user said to \"Go through what's still open?\": ask later, no, or done (gone through). Not shown on the page."},
     "assumptions": {
       "type": "array",
       "items": {"oneOf": [{"type": "string"}, {"type": "object", "required": ["text"], "properties": {"text": {"type": "string"}, "by": {"type": "string"}}}]}

@@ -20,6 +20,7 @@ MODES = ("analysis", "bar", "review")
 CALLS = ("ship", "ship-limited", "hold", "stop")
 CONFIDENCE = ("low", "medium", "high")
 STATUSES = ("draft", "final")
+OPEN_ANSWERS = ("later", "no", "done")   # what the user said to "Go through what's still open?"
 CHECKS = ("code", "llm-judge", "human", "mixed")
 TRUST_RATINGS = ("strong", "medium", "weak", "unknown")
 SEVERITY = ("low", "medium", "high")
@@ -120,6 +121,7 @@ def check(d):
         p.append("decision.mode is missing (analysis, bar or review)")
     _enum(mode, MODES, "decision.mode", p)
     _enum(d.get("status", "draft"), STATUSES, "decision.status", p)
+    _enum(d.get("open_questions"), OPEN_ANSWERS, "decision.open_questions", p)
 
     st = d.get("stakes")
     if not isinstance(st, dict) or not st.get("text"):
@@ -264,6 +266,19 @@ def check(d):
 
     if d.get("gaps") is not None and not isinstance(d.get("gaps"), list):
         p.append("gaps should be a list of strings")
+    for i, g in enumerate(d.get("gaps") or []):
+        if isinstance(g, dict) and not g.get("text"):
+            p.append(f"gaps[{i}] needs text")
+        elif isinstance(g, dict) and g.get("by") and not DATE.fullmatch(str(g["by"])):
+            p.append(f"gaps[{i}].by should be a date (YYYY-MM-DD)")
+    for i, dl in enumerate(d.get("deadlines") or []):
+        if not isinstance(dl, dict) or not dl.get("what") or not DATE.fullmatch(str(dl.get("date", ""))):
+            p.append(f"deadlines[{i}] needs what and a date (YYYY-MM-DD)")
+    for fm in d.get("failure_modes") or []:
+        if fm.get("planned_cases") is not None and not (isinstance(fm["planned_cases"], int) and fm["planned_cases"] > 0):
+            p.append(f"{fm.get('id')}.planned_cases should be a whole number above 0")
+    if d.get("changes") is not None and not (isinstance(d["changes"], list) and all(isinstance(c, str) for c in d["changes"])):
+        p.append("changes should be a list of strings")
     for key in d.get("skipped") or []:
         if d.get(key) not in (None, "", []):
             p.append(f"{key} was skipped by the user but has a value ({d.get(key)!r}); leave it out instead of guessing")
@@ -331,10 +346,74 @@ def trust_index(d):
     return {t.get("check"): t for t in d.get("trust", []) if isinstance(t, dict)}
 
 
+def cases_needed(target, z=1.96):
+    """Cases with no failure at all that a test needs before its 95% Wilson range clears the bar (0-100).
+    None for a bar of 100%, which no sample can prove."""
+    if not _num(target) or target >= 100:
+        return None
+    t = target / 100.0
+    return int(math.ceil(z * z * t / (1 - t) - 1e-9))
+
+
+def provable(n, z=1.96):
+    """The highest bar n cases can show, even with no failure (the Wilson low end of n out of n), in percent."""
+    return 100.0 * n / (n + z * z) if isinstance(n, int) and n > 0 else None
+
+
+def same_person(a, b):
+    """True when two role fields name the same person or team (case and punctuation ignored, either inside the other)."""
+    norm = lambda x: re.sub(r"[^a-z0-9 ]+", " ", str(x or "").lower()).split()
+    x, y = " ".join(norm(a)), " ".join(norm(b))
+    return bool(x and y) and (x == y or (len(x) > 6 and x in y) or (len(y) > 6 and y in x))
+
+
+def plan_warnings(d):
+    """Warnings about the bar itself, in every mode: a test too small for its bar, a bar of 100%, one person in
+    every role, and deadlines that have passed or fall before the decision."""
+    out = []
+    fms = d.get("failure_modes") or []
+    bar = d.get("bar") or {}
+    for fm in fms:
+        if not fm.get("must_pass") or fm.get("result"):
+            continue
+        t = fm.get("target")
+        label = f"{fm.get('id')} {fm.get('name')}"
+        if _num(t) and t >= 100:
+            out.append(f"{label} asks for 100%, which no test can prove: one more case could always fail. Check it on every "
+                       f"output before it reaches anyone (a check that blocks), and set the test bar at what a sample can show, such as 99%.")
+            continue
+        planned = fm.get("planned_cases", bar.get("planned_cases"))
+        need = cases_needed(t)
+        if isinstance(planned, int) and need and planned < need:
+            out.append(f"{label}: the planned {planned} cases can't show {t:g}%, even with no failure at all "
+                       f"(they show at most {provable(planned):.1f}%). Plan at least {need} cases, or set the bar at what {planned} can show.")
+    judge, decider, owner = bar.get("judge"), d.get("decider"), (d.get("operations") or {}).get("owner")
+    if judge and (same_person(judge, decider) or same_person(judge, owner)):
+        both = [n for n, v in (("decides", decider), ("owns quality after launch", owner)) if same_person(judge, v)]
+        out.append(f"The same person judges what good is and {' and '.join(both)}. Whoever makes the call can't also be the one "
+                   f"who says the outputs are good. Ask someone who doesn't decide, such as a senior expert in the field, to judge.")
+    page = d.get("date") or ""
+    for dl in d.get("deadlines") or []:
+        when, what = dl.get("date") or "", dl.get("what") or ""
+        if when and page and when <= page:
+            out.append(f"Overdue since {fmt_day(when)}: {what}. Settle this before anything else.")
+        elif when and d.get("decide_by") and when <= d["decide_by"]:
+            out.append(f"Due {fmt_day(when)}, before the decision: {what}.")
+    return out
+
+
+def fmt_day(iso):
+    try:
+        y, m, dd = (int(x) for x in iso.split("-"))
+        return f"{dd} {('Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec')[m - 1]} {y}"
+    except (ValueError, IndexError):
+        return iso
+
+
 def auto_warnings(d):
     """Warnings the page always shows, whatever Claude wrote. They cap a ship call at ship-limited in spirit,
     but don't block it (the same rule as build-or-not's D11): the leader decides, the page stays honest."""
-    out = []
+    out = plan_warnings(d)
     if d.get("mode") != "review":
         return out
     call = (d.get("verdict") or {}).get("call")
