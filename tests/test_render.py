@@ -299,7 +299,7 @@ class RenderTests(unittest.TestCase):
 
     def test_review_page_sections(self):
         page = R.render(sample(), T.default())
-        for text in ("Quality bar and results", "Can we trust these results?", "Running it", "Below the bar", "Likely 71% to 92%", "92% pass all 3 runs (measured)"):
+        for text in ("Quality bar and results", "Can we trust these results?", "Running it", "Below bar", "likely between 71% and 92%", "92% pass all 3 runs (measured)"):
             self.assertIn(text, page)
 
     def test_scale_starts_below_lowest_value(self):
@@ -381,9 +381,21 @@ class PresentationTests(unittest.TestCase):
         self.assertIn("<details open>", R.render(sample(), T.default(), for_print=True))
 
     def test_phone_labels(self):
+        d = sample()
+        for fm in d["failure_modes"]:
+            fm.pop("result", None)
+        self.assertIn('data-label="Bar"', R.render(d, T.default()))
+
+    def test_results_as_wide_bars(self):
         html = R.render(sample(), T.default())
-        self.assertIn('data-label="Bar"', html)
-        self.assertIn('data-label="Result"', html)
+        self.assertIn('class="tk-key"', html)
+        self.assertIn('class="tk-good"', html)
+        self.assertNotIn('<th scope="col">Result</th>', html)
+
+    def test_row_scale_zooms_for_high_bars(self):
+        self.assertEqual(R.row_scale([99, 99.6, 98.6]), (98, [98, 98.5, 99, 99.5, 100]))
+        self.assertEqual(R.row_scale([90, 87, 84.1])[0], 80)
+        self.assertEqual(R.row_scale([10])[0], 0)
 
 
 if __name__ == "__main__":

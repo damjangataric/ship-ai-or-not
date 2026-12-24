@@ -254,6 +254,39 @@ footer p { margin: 0; }
 .res-note { display: block; font-size: var(--text-sm); color: var(--muted); }
 .res-note.bad { color: var(--stop); }
 .nores { color: var(--muted); font-style: italic; font-size: var(--text-sm); }
+/* results: one block per failure mode with a wide bar (as in worked-or-not's "Promised and delivered").
+   Brand themes give --tint and --shade; the default look falls back to the state colours. */
+.tk-key { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); font-size: var(--text-sm); color: var(--muted); margin-bottom: var(--space-xs); }
+.tk-key span { display: inline-flex; align-items: center; gap: 6px; } .tk-key i { display: inline-block; }
+.k-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--text); }
+.k-rng { width: 22px; height: 8px; border-radius: 4px; background: var(--shade, color-mix(in srgb, var(--text) 35%, transparent)); }
+.k-good { width: 22px; height: 14px; border-radius: 3px; background: var(--tint, var(--go-bg)); }
+.k-t { width: 2px; height: 16px; background: var(--primary); }
+.pd { padding: var(--space-lg) 0; border-top: 1px solid var(--border); break-inside: avoid; }
+.tk-key + .pd { border-top: 0; padding-top: var(--space-md); }
+.pd-h { display: flex; justify-content: space-between; gap: var(--space-md); align-items: flex-start; }
+.pd h3 { margin: 0; font-size: var(--text-lead); }
+.pd-ask { margin: 2px 0 0; color: var(--muted); font-size: var(--text-sm); max-width: 62ch; }
+.pd-r { display: flex; align-items: center; gap: var(--space-sm); flex: none; }
+.pd-r b { font: 700 28px/1 var(--font-heading); color: var(--primary); }
+.st-met { color: var(--go); background: var(--go-bg); } .st-missed { color: var(--stop); background: var(--stop-bg); }
+.st-open { color: var(--muted); background: var(--surface); }
+.pd-note { margin: var(--space-xs) 0 0; font-size: 15px; } .pd-note b { font-weight: 600; }
+.tk { margin: var(--space-md) 8px 0; }
+.tk-bar { position: relative; height: 24px; background: var(--surface); border-radius: 4px; box-shadow: inset 0 0 0 1px var(--border); }
+.tk-bar i { position: absolute; display: block; }
+.tk-good { top: 0; bottom: 0; background: var(--tint, var(--go-bg)); border-radius: 0 4px 4px 0; }
+.tk-t { top: -5px; bottom: -5px; width: 2px; margin-left: -1px; background: var(--primary); }
+.tk-rng { top: 8px; height: 8px; border-radius: 4px; background: var(--shade, color-mix(in srgb, var(--text) 35%, transparent)); }
+.tk-dot { top: 5px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 2px var(--bg); }
+.pd-met .tk-dot { background: var(--go); } .pd-missed .tk-dot { background: var(--stop); }
+.tk-ax { position: relative; height: 20px; margin-top: 6px; font-size: var(--text-xs); color: var(--muted); }
+.tk-ax span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.tk-ax span:first-child { transform: none; margin-left: -8px; } .tk-ax span:last-child { transform: translateX(-100%); margin-left: 8px; }
+.own-marks .st-met { color: var(--text); background: var(--tint); } .own-marks .st-missed { color: var(--on-shade); background: var(--shade); }
+.own-marks .k-dot, .own-marks .pd-met .tk-dot, .own-marks .pd-missed .tk-dot { background: var(--accent); }
+@media (max-width: 720px) { .pd-h { flex-direction: column; gap: var(--space-xs); } .tk-ax span:nth-child(even):not(:last-child) { display: none; } }
+@media print { .pd { padding: var(--space-md) 0; } .tk-first { break-inside: avoid; } }
 .t-strong { color: var(--go); background: var(--go-bg); }
 .t-medium { color: var(--wait); background: var(--wait-bg); }
 .t-weak { color: var(--stop); background: var(--stop-bg); }

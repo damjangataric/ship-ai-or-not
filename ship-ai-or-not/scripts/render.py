@@ -134,6 +134,74 @@ def result_svg(rate, ci, target, state, lo=0):
     return f'<svg class="{state}" viewBox="0 0 {w} 18" role="img" aria-label="{e(label)}">{"".join(parts)}</svg>'
 
 
+def row_scale(vals):
+    """A scale from a round number up to 100 for one failure mode, zoomed so a 99% bar still shows its range.
+    Returns (start, ticks). Each row gets its own scale, the way a chart axis fits its data."""
+    low = min(vals) if vals else 0
+    for span, step in ((2, 0.5), (5, 1), (10, 2), (20, 5), (30, 5), (50, 10), (100, 20)):
+        start = 100 - span
+        if start <= low - 0.12 * span:
+            break
+    n = int(round(span / step))
+    return start, [start + i * step for i in range(n + 1)]
+
+
+def tick(v):
+    return f"{v:.0f}%" if abs(v - round(v)) < 0.01 else f"{v:.1f}%"
+
+
+def track(fm, idx):
+    """One failure mode as a block: name and definition left, the result large with its state right,
+    then one wide bar: the shaded part is where the result should be, the thick line the likely range,
+    the dot the result and the thin line the bar."""
+    r = fm.get("result") or {}
+    k = fm.get("every_time")
+    multi = isinstance(k, int) and k > 1
+    how = CHECK_NAME.get(fm.get("check"), fm.get("check")) or ""
+    if fm.get("checked_by"):
+        how += f", {fm['checked_by']}"
+    target = fm["target"]
+    meta = f"Bar {pct(target)}" + (f", all {k} runs in a row" if multi else "") + (", must pass" if fm.get("must_pass") else "")
+    head = (f'<div class="pd-h"><div><h3><span class="fid">{e(fm["id"])}</span>{e(fm["name"])}</h3>'
+            f'<p class="pd-ask">{e(fm["definition"])}</p></div>')
+    if not r:
+        return (f'<div class="pd" id="fm-{e(fm["id"])}">{head}<div class="pd-r"><span class="pill st-open">No result yet</span></div></div>'
+                f'<p class="pd-note"><b>{e(meta)}.</b> {e("How it's checked: " + how + ".") if how else ""}</p></div>')
+    ok = D.meets(fm)
+    eff = D.effective_rate(fm)
+    val = eff if eff is not None else r["pass_rate"]
+    ci = None if multi else D.wilson(r.get("pass_rate"), r.get("cases"))
+    state, word = ("met", "Meets bar") if ok else (("missed", "Below bar") if ok is False else ("open", "Not compared"))
+    vals = [target, val] + ([ci[0]] if ci else [])
+    start, ticks = row_scale(vals)
+
+    def rp(v):
+        """A range end: whole numbers, unless the scale is zoomed in to a few points."""
+        return f"{v:.1f}%" if 100 - start <= 5 else f"{v:.0f}%"
+
+    def x(v):
+        return 100 * (max(start, min(100.0, v)) - start) / (100 - start)
+    rng = f'<i class="tk-rng" style="left:{x(ci[0]):.1f}%;width:{max(x(ci[1]) - x(ci[0]), 0.6):.1f}%"></i>' if ci else ""
+    label = f"Result {pct(val)}" + (f", likely between {rp(ci[0])} and {rp(ci[1])}" if ci else "") + f". Bar {pct(target)}."
+    bar = (f'<div class="tk" role="img" aria-label="{e(label)}"><div class="tk-bar">'
+           f'<i class="tk-good" style="left:{x(target):.1f}%;width:{100 - x(target):.1f}%"></i>'
+           f'<i class="tk-t" style="left:{x(target):.1f}%"></i>{rng}<i class="tk-dot" style="left:{x(val):.1f}%"></i></div>'
+           f'<div class="tk-ax">{"".join(f"<span style={chr(34)}left:{x(t):.1f}%{chr(34)}>{tick(t)}</span>" for t in ticks)}</div></div>')
+    if multi:
+        kind = "measured" if D._num(r.get("all_runs_pass_rate")) else "estimated"
+        said = f"{pct(r['pass_rate'])} pass one run, {pct(eff)} pass all {k} runs ({kind}), on {r['cases']} cases"
+    else:
+        said = f"On {r['cases']} cases" + (f", likely between {rp(ci[0])} and {rp(ci[1])}" if ci else "")
+    note = f"{meta}. {said}." + (f" How it's checked: {how}." if how else "")
+    return (f'<div class="pd pd-{state}" id="fm-{e(fm["id"])}">{head}<div class="pd-r"><b>{pct(val)}</b><span class="pill st-{state}">{word}</span></div></div>'
+            f'{bar}<p class="pd-note">{e(note)} {chips(r.get("evidence"), idx)}</p></div>')
+
+
+TK_KEY = ('<div class="tk-key"><span><i class="k-dot"></i>Result</span><span><i class="k-rng"></i>Likely range (95%)</span>'
+          '<span><i class="k-good"></i>Where the result should be</span><span><i class="k-t"></i>Bar</span>'
+          '<span>Each scale is zoomed to its own bar</span></div>')
+
+
 def scorecard(d):
     """The strip under the verdict: each failure mode against its bar, then the trust count. Review mode with results only."""
     fms = d.get("failure_modes") or []
@@ -458,9 +526,13 @@ def render(d, theme, verdict_colours=None, for_print=False, version=None):
             else:
                 bar_when = (f' Drafted {e(fmt_date(bar["set_on"]))}' + (f", {when} results were seen" if when else "")
                             + ". Not yet agreed by the people who decide.")
-        parts.append(section("Quality bar and results" if has_results else "Quality bar", f"""<div class="tablewrap"><table class="bar{'' if show_res else ' no-res'}">
+        if has_results:
+            bar_kicker = "One block per way the feature can fail users. The bar is the pass rate needed before launch."
+            parts.append(section("Quality bar and results", (f'<div class="tk-first">{TK_KEY}{track(fms[0], idx)}</div>' + "".join(track(fm, idx) for fm in fms[1:])), "bar", bar_kicker + bar_when))
+        else:
+            parts.append(section("Quality bar", f"""<div class="tablewrap"><table class="bar{'' if show_res else ' no-res'}">
     <thead><tr><th scope="col">Failure mode</th><th scope="col">How it's checked</th><th scope="col">Bar</th>{'<th scope="col">Result</th>' if show_res else ''}</tr></thead>
-    <tbody>{''.join(frows)}</tbody></table></div>{legend if has_results else ''}""", "bar", bar_kicker + bar_when))
+    <tbody>{''.join(frows)}</tbody></table></div>""", "bar", bar_kicker + bar_when))
 
     # ----- trust checks -----
     trust = D.trust_index(d)
