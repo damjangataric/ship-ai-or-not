@@ -146,13 +146,14 @@ def scorecard(d):
             ok = D.meets(fm)
             eff = D.effective_rate(fm)
             state, word = ("met", "Meets bar") if ok else (("missed", "Below bar") if ok is False else ("open", "Not compared"))
-            val = f'<b>{pct(eff if eff is not None else r.get("pass_rate"))}</b>'
+            val = pct(eff if eff is not None else r.get("pass_rate"))
         else:
-            state, word, val = "open", "No result yet", "<b>None</b>"
+            state, word, val = "open", "No result yet", "None"
+        # name, then the result large and the bar small under it, and the state at the foot, so they line up across tiles
         tiles.append(f'<a class="sc sc-{state}" href="#fm-{e(fm["id"])}"><span class="sc-name"><span class="fid">{e(fm["id"])}</span>{e(fm["name"])}</span>'
-                     f'<span class="sc-val">{val}<span class="sc-bar"> / bar {pct(fm["target"])}</span></span>'
-                     + (f'<span class="sc-runs">Pass all {k} runs</span>' if multi and r else "")
-                     + f'<span class="sc-state">{word}{", must pass" if fm.get("must_pass") else ""}</span></a>')
+                     f'<span class="sc-num">{val}</span>'
+                     f'<span class="sc-meta">Bar {pct(fm["target"])}{f", all {k} runs" if multi and r else ""}{", must pass" if fm.get("must_pass") else ""}</span>'
+                     f'<span class="sc-state">{word}</span></a>')
     tc = trust_counts(d)
     if tc:
         weak = sum(n for r, n in tc if r in ("weak", "unknown"))

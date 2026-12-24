@@ -258,20 +258,21 @@ footer p { margin: 0; }
 
 /* summary strip: each failure mode against its bar, so the call reads without scrolling */
 .scorecard { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--space-xs); margin: 0 0 var(--space-md); }
-.sc { display: flex; flex-direction: column; gap: 2px; padding: var(--space-sm); border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--text); text-decoration: none; transition: border-color .15s ease; }
+.sc { display: flex; flex-direction: column; padding: var(--space-sm) var(--space-md) var(--space-sm); border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--text); text-decoration: none; transition: border-color .15s ease; }
 .sc:hover { border-color: var(--primary); }
 .sc:active { opacity: .8; }
 .sc:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; transition: none; }
-.sc-name { font-size: var(--text-sm); line-height: 1.35; color: var(--text); }
-.sc-val { font-size: var(--text-sm); color: var(--muted); font-variant-numeric: tabular-nums; }
-.sc-val b { font-size: var(--text-lead); color: var(--text); font-weight: 600; }
-.sc-small { color: var(--text); }
-.sc-state { font-size: var(--text-xs); font-weight: 600; color: var(--muted); }
+/* names take up to two lines; the space is kept so results and states line up across the strip */
+.sc-name { font-size: var(--text-sm); line-height: 1.35; min-height: 2.7em; color: var(--text); }
+/* a short line parts the name from the result */
+.sc-num::before { content: ""; display: block; width: 24px; height: 2px; margin-bottom: var(--space-sm); background: var(--border); border-radius: 1px; }
+.sc-num { margin-top: var(--space-sm); font-family: var(--font-heading); font-size: var(--text-verdict); font-weight: 600; line-height: 1; color: var(--text); font-variant-numeric: lining-nums tabular-nums; }
+.sc-meta { margin-top: var(--space-2xs); font-size: var(--text-xs); color: var(--muted); }
+.sc-state { margin-top: auto; padding-top: var(--space-sm); font-size: var(--text-xs); font-weight: 600; color: var(--muted); }
 .sc-state::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--s0); vertical-align: 0; }
 .sc-met .sc-state { color: var(--go); } .sc-met .sc-state::before { background: var(--go); }
 .sc-missed .sc-state { color: var(--stop); } .sc-missed .sc-state::before { background: var(--stop); }
 .sc-missed { border-color: color-mix(in srgb, var(--stop) 45%, var(--border)); }
-.sc-runs { font-size: var(--text-xs); color: var(--muted); }
 .sc-trust { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); padding: var(--space-xs) var(--space-sm); border-radius: var(--radius); background: var(--surface); color: var(--text); text-decoration: none; font-size: var(--text-sm); }
 .sc-trust:hover .sc-go { text-decoration-thickness: 2px; }
 .sc-trust:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }

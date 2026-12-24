@@ -360,8 +360,9 @@ class PresentationTests(unittest.TestCase):
         self.assertIn('class="scorecard"', html)
         self.assertIn('href="#fm-F3"', html)
         self.assertIn('id="fm-F3"', html)
-        self.assertIn("Below bar, must pass", html)
-        self.assertIn("Pass all 3 runs", html)
+        self.assertIn("Below bar<", html)
+        self.assertIn(", must pass</span>", html)
+        self.assertIn("Bar 90%, all 3 runs", html)
 
     def test_no_scorecard_on_bar(self):
         self.assertNotIn('class="scorecard"', R.render(bar(), T.default()))
