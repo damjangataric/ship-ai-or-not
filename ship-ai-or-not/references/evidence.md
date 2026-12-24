@@ -18,4 +18,6 @@ Rules
 - **Case counts belong in the claim.** "96.5% on 200 cases" not "96.5%".
 - **The team's estimate is level 2** if it comes from the people who measured or built it, otherwise level 1. Say "estimate" in the claim.
 - **Conflicting evidence:** keep both items, and say which one you weighted and why.
+- **A plan is not a fact.** A spec, PRD or roadmap says what is planned, not what is true. Write such a claim as planned ("Creators review every image before export (planned)") and rate it 1, or 0 when nobody has agreed it yet. A document that records a measurement keeps that measurement's level.
+- **Cite where it fits.** Link an item only to the claims it supports. After the user's answers change the scope, take out citations that no longer fit, and evidence nothing cites any more.
 - **Old evidence:** results from an older model, prompt or data are at most level 2 for the version that ships.

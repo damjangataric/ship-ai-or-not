@@ -9,6 +9,7 @@ The method follows Hamel Husain and Shreya Shankar's error analysis: read real t
 - Ask for an export: CSV, JSON or JSONL from the eval or tracing tool (Langfuse, Braintrust, LangSmith, Phoenix), the chat vendor, or a spreadsheet. With a connector, read the traces directly (read-only) and save them as JSONL first.
 - Two weeks of recent traffic is usually enough. If the feature isn't live yet, use pilot or internal-test conversations and say so on the page (`analysis.source`).
 - Check for personal data before anything leaves the user's machine or goes on a page (`references/sharing.md`).
+- **Images** (a feature that makes pictures, covers, product shots): a table with the input and the image file per row works, such as `brief,image` with `cover-01.png` (columns named image, image_url or image_path). Image parts inside messages work too. Put the image files next to the sample or pass `--images <folder>` to the review sheet: the sheet puts them inside itself, so it still works offline. Web links can't be shown offline: the sheet shows them as links, so ask for the files where you can. Keep each image under 8 MB.
 
 ## 2. Pick what to read
 
