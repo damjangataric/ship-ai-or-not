@@ -164,9 +164,10 @@ def track(fm, idx):
     meta = f"Bar {pct(target)}" + (f", all {k} runs in a row" if multi else "") + (", must pass" if fm.get("must_pass") else "")
     head = (f'<div class="pd-h"><div><h3><span class="fid">{e(fm["id"])}</span>{e(fm["name"])}</h3>'
             f'<p class="pd-ask">{e(fm["definition"])}</p></div>')
+    checked = e("How it's checked: " + how + ".") if how else ""
     if not r:
         return (f'<div class="pd" id="fm-{e(fm["id"])}">{head}<div class="pd-r"><span class="pill st-open">No result yet</span></div></div>'
-                f'<p class="pd-note"><b>{e(meta)}.</b> {e("How it's checked: " + how + ".") if how else ""}</p></div>')
+                f'<p class="pd-note"><b>{e(meta)}.</b> {checked}</p></div>')
     ok = D.meets(fm)
     eff = D.effective_rate(fm)
     val = eff if eff is not None else r["pass_rate"]
@@ -183,10 +184,11 @@ def track(fm, idx):
         return 100 * (max(start, min(100.0, v)) - start) / (100 - start)
     rng = f'<i class="tk-rng" style="left:{x(ci[0]):.1f}%;width:{max(x(ci[1]) - x(ci[0]), 0.6):.1f}%"></i>' if ci else ""
     label = f"Result {pct(val)}" + (f", likely between {rp(ci[0])} and {rp(ci[1])}" if ci else "") + f". Bar {pct(target)}."
+    axis = "".join('<span style="left:%.1f%%">%s</span>' % (x(t), tick(t)) for t in ticks)
     bar = (f'<div class="tk" role="img" aria-label="{e(label)}"><div class="tk-bar">'
            f'<i class="tk-good" style="left:{x(target):.1f}%;width:{100 - x(target):.1f}%"></i>'
            f'<i class="tk-t" style="left:{x(target):.1f}%"></i>{rng}<i class="tk-dot" style="left:{x(val):.1f}%"></i></div>'
-           f'<div class="tk-ax">{"".join(f"<span style={chr(34)}left:{x(t):.1f}%{chr(34)}>{tick(t)}</span>" for t in ticks)}</div></div>')
+           f'<div class="tk-ax">{axis}</div></div>')
     if multi:
         kind = "measured" if D._num(r.get("all_runs_pass_rate")) else "estimated"
         said = f"{pct(r['pass_rate'])} pass one run, {pct(eff)} pass all {k} runs ({kind}), on {r['cases']} cases"
