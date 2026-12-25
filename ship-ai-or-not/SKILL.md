@@ -1,10 +1,10 @@
 ---
 name: ship-ai-or-not
-description: Helps a product leader decide whether an AI feature (chatbot, assistant, agent, RAG search, summariser, any LLM feature) is good enough to ship, and presents it as a polished, shareable page (web page that prints to PDF, in the company's brand if a brand pack is installed). Finds what goes wrong first: picks real conversations from a trace export, gives a domain expert an offline review sheet, and groups their notes into failure modes with counts (error analysis). Sets the quality bar: failure modes, a pass rate for each, who judges, rollout, rollback, owner. Then checks whether eval results can be trusted (sample size, real inputs, an AI judge checked against humans, blended scores, consistency, cost) and calls ship, ship limited, hold and fix, or stop. Reads CSV, JSON, Jira, Confluence, Langfuse, Braintrust. Use when someone asks if an AI feature is ready to launch, wants a go/no-go or release gate, asks what goes wrong with it, or asks "can we trust these eval results?", even if they never say "evals".
+description: Helps a product leader decide whether an AI feature (chatbot, assistant, agent, RAG search, summariser, any LLM feature) is good enough to ship, and presents it as a polished, shareable page (web page that prints to PDF, in the company's brand if a brand pack is installed). Finds what goes wrong first by error analysis (picks real conversations from a trace export, gives a domain expert an offline review sheet, and groups their notes into failure modes with counts). Sets the quality bar (failure modes, a pass rate for each, who judges, rollout, rollback, owner). Then checks whether eval results can be trusted (sample size, real inputs, an AI judge checked against humans, blended scores, consistency, cost) and calls ship, ship limited, hold and fix, or stop. Reads CSV, JSON, Jira, Confluence, Langfuse, Braintrust. Use when someone asks if an AI feature is ready to launch, wants a go/no-go or release gate, asks what goes wrong with it, or asks "can we trust these eval results?", even if they never say "evals".
 license: MIT
 metadata:
   author: Damjan Gataric
-  version: "0.4.0"
+  version: "0.4.1"
   repository: https://github.com/damjangataric/ship-ai-or-not
 ---
 

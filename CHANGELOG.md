@@ -2,6 +2,11 @@
 
 All notable changes to ship-ai-or-not. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): patch releases fix things, minor releases add features.
 
+## [0.4.1] - 2026-12-25
+
+### Fixed
+- **Installers that read the skill's header strictly no longer skip it.** The description held colons that are not valid there, so `npx skills add`, for example, left the skill out. What the skill does has not changed.
+
 ## [0.4.0] - 2026-12-24
 
 ### Changed

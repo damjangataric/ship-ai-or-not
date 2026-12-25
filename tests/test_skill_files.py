@@ -15,6 +15,8 @@ class SkillFileTests(unittest.TestCase):
         desc = re.search(r"^description: (.+)$", head, re.M).group(1)
         self.assertLessEqual(len(desc), 1024)
         self.assertNotRegex(desc, r"[<>]")
+        # Unquoted, ": " and " #" are not valid in a YAML value, and strict installers then skip the skill.
+        self.assertNotRegex(desc, r":(\s|$)|\s#")
 
     def test_referenced_files_exist(self):
         with open(os.path.join(SKILL, "SKILL.md"), encoding="utf-8") as fh:
